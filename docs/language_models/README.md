@@ -140,3 +140,32 @@ Antes de decidir de vez, o certo é fazer um teste pequeno: pegar um punhado de
 imagens já conferidas à mão, rodar dois ou três modelos e medir duas coisas,
 acerto de classificação e custo por imagem. Com esses números dá para bater o
 martelo sobre valer ou não a pena. Sem eles, fica no chute.
+
+## Referências
+
+Fontes consultadas para esta análise, acessadas em setembro de 2026. Preços e
+capacidades mudam com frequência, então vale reconferir nos links oficiais.
+
+- Gemini, documentação de entendimento de imagem, detecção e segmentação de
+  objetos: https://ai.google.dev/gemini-api/docs/image-understanding
+- Gemini, nota oficial sobre a imprecisão em localizar objetos e texto ("spatial
+  reasoning"): https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding
+- Detecção e segmentação zero-shot com Gemini, tutorial (Roboflow):
+  https://blog.roboflow.com/gemini-2-5-object-detection-segmentation/
+- Gemini, tabela de preços oficial da API:
+  https://ai.google.dev/gemini-api/docs/pricing
+- Estudo sobre a dificuldade dos modelos multimodais com objetos pequenos e
+  localização, citando Qwen2.5-VL e InternVL-3.5: https://arxiv.org/abs/2606.01612
+- Estudo sobre os modelos priorizarem semântica em vez de localização precisa:
+  https://arxiv.org/abs/2605.19792
+- Qwen3-VL (Alibaba), repositório oficial: https://github.com/QwenLM/Qwen3-VL
+- InternVL3.5 (OpenGVLab), artigo: https://arxiv.org/abs/2508.18265
+- GeoChat, primeiro VLM "aterrado" para sensoriamento remoto (CVPR 2024):
+  https://github.com/mbzuai-oryx/GeoChat
+- DeepSeek, preços oficiais da API:
+  https://api-docs.deepseek.com/quick_start/pricing/
+- xAI Grok, documentação oficial de modelos e preços: https://docs.x.ai
+- Earth-Agent, uso de LLM como orquestrador de ferramentas em sensoriamento
+  remoto: https://arxiv.org/abs/2509.23141
+- The Spatial Edge, "Can we use LLMs to analyse satellite images?":
+  https://www.spatialedge.co/p/can-we-use-llms-to-analyse-satellite
