@@ -30,7 +30,7 @@ Essa classe deve receber prioridade máxima porque está diretamente ligada à s
 
 Um potencial empecilho seria confundir uma faixa de pedestres com uma área zebrada. A posição na via, a orientação das faixas e o espaçamento entre elas servirão como informações importantes para essa distinção.
 
-### Inscrições
+### - Inscrições
 
 São palavras, números, letras ou símbolos pintados no pavimento. Podem indicar parada, velocidade, transporte público, escola, circulação preferencial, advertência ou outras orientações.
 
