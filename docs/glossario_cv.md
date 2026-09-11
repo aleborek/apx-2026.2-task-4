@@ -196,7 +196,7 @@ $ darknet detector test coco.data yolov3.cfg yolov3.weights <image.jpg>
 
 ## Referências
 - [Visão Computacional: O Roteiro de Estudos Definitivo (2026)](https://youtu.be/PCU8r1jwQvE)
-- [Computer Vision: Algorithms and Applications, 2nd ed.]([https://szeliski.org/Book/])
+- [Computer Vision: Algorithms and Applications, 2nd ed.](https://szeliski.org/Book/)
 - [pyimageseatch](https://pyimagesearch.com/)
 - [Machine learning - Wikipedia](https://en.wikipedia.org/wiki/Machine_learning)
 - [What is a Dataset? - IBM](https://www.ibm.com/think/topics/dataset)
