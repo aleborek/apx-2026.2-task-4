@@ -43,14 +43,16 @@ Um arquivo .tfw é um arquivo de texto World File para imagens TIFF, contendo
 as informações geográficas.
 
 ## Customizar camadas
-### Cor e transparência
+Cor e transparência:
 ```
 Layers -> <layer> -> botão direito -> Styles -> Edit Symbol
 ```
-### Labels
+Labels:
 ```
 Layers -> <layer> -> botão direito -> Properties -> Labels -> Single Labels
 ```
+Para alterar a ordem das camadas, basta arrastá-las para cima ou para baixo na
+lista de Layers.
 
 ## Links
 - [Shapefile - Wikipedia](https://en.wikipedia.org/wiki/Shapefile)
