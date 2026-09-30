@@ -11,8 +11,9 @@ Data: setembro de 2026.
 
 O YOLO26 traz mudanças de arquitetura voltadas a modelos leves:
 
-* **sem NMS**: a rede já entrega as detecções finais, sem a etapa de supressão de
-  duplicatas;
+* **cabeça sem NMS (*end-to-end*)**: uma segunda cabeça, treinada junto com a
+  tradicional, já entrega as detecções finais, sem a etapa de supressão de duplicatas.
+  **Neste experimento ela não foi usada**; ver [Uso de NMS](#uso-de-nms);
 * **sem DFL** (*Distribution Focal Loss*) na regressão das caixas;
 * **perda de ângulo própria** para caixas orientadas (OBB).
 
@@ -35,6 +36,20 @@ variante fotométrica) estão descritos na
 [comparação de *data augmentation*](comparacao_data_augmentation.md#variantes-geradas-offline).
 
 O hiperparâmetro `dfl=12` da tabela do DAN058 não se aplica ao YOLO26, que não usa DFL.
+
+### Uso de NMS
+
+**Os dois modelos foram avaliados com NMS.** Isso foi conferido no código do Ultralytics
+8.4.163 (a versão usada no Colab) e com um teste de predição:
+
+* o parâmetro `nms` tem padrão `None`, que significa "NMS externo";
+* a cabeça sem NMS do YOLO26 só é ativada com `nms=False`, que não foi passado em nenhum
+  treino, validação ou predição;
+* no treino, o YOLO26 otimiza as duas cabeças juntas (`E2ELoss`), então a cabeça sem NMS
+  existe nos pesos, mas as métricas deste relatório vêm da cabeça tradicional + NMS.
+
+A comparação entre YOLO11 e YOLO26 é, portanto, justa nesse ponto: os dois usam o mesmo
+pós-processamento. Medir o YOLO26 com `nms=False` fica como próximo passo.
 Os demais parâmetros são idênticos.
 
 ### Épocas executadas
@@ -100,8 +115,9 @@ Tempo por imagem de 256×256 na validação (T4):
    praticamente igual (79,4% contra 79,3%) e melhor F1 por tile, com recall por caixa um
    pouco menor. A vantagem clara do YOLO26 só aparece com o dataset enriquecido.
 5. **O YOLO26 é mais leve e mais rápido.** Tem cerca de 8% menos parâmetros, 15% menos
-   GFLOPs, inferência um pouco mais rápida e pós-processamento mais simples, por não usar
-   NMS. Isso importa na inferência sobre a cidade inteira. O treino, por outro lado, foi um
+   GFLOPs e inferência um pouco mais rápida, mesmo usando NMS como o YOLO11. Isso
+   importa na inferência sobre a cidade inteira. Com a cabeça sem NMS (`nms=False`), o
+   pós-processamento poderia ficar ainda mais simples, mas isso não foi medido. O treino, por outro lado, foi um
    pouco mais demorado (91 min contra 70 min no enriquecido, em parte porque rodou mais
    épocas antes da parada).
 
@@ -123,6 +139,7 @@ fechar a escolha.
 ## Próximos passos sugeridos
 
 * Repetir o YOLO26 enriquecido com 2 ou 3 *seeds* para confirmar a vantagem.
+* Avaliar o YOLO26 com a cabeça sem NMS (`nms=False`) e comparar métricas e tempo.
 * Testar tamanhos maiores do YOLO26 (`s`, `m`) no Colab, já que a T4 comporta.
 * Incluir **negativos difíceis** (áreas zebradas, vagas, marcações diagonais) no treino,
   a principal fonte de falsos positivos restante.
