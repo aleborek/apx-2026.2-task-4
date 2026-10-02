@@ -3,10 +3,12 @@
 Executar:
   python -m scripts.treino.treinar --data data/processed/crosswalk_original/data.yaml --name baseline
   python -m scripts.treino.treinar --data data/processed/crosswalk_enriquecido/data.yaml --name enriquecido
+  python -m scripts.treino.treinar ... --set optimizer=AdamW lr0=0.002 dfl=1.5
 """
 import argparse
 
 import torch
+import yaml
 from ultralytics import YOLO
 
 from scripts.treino.config import HIPERPARAMETROS, PROJETO_RUNS
@@ -25,12 +27,15 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--cache", choices=["ram", "disk"], default=None)
     parser.add_argument("--resume", action="store_true", help="retoma o run --name a partir do last.pt")
+    parser.add_argument("--set", nargs="*", default=[], metavar="CHAVE=VALOR",
+                        help="sobrescreve hiperparâmetros do Ultralytics")
     args = parser.parse_args()
 
     if args.resume:
         YOLO(PROJETO_RUNS / args.name / "weights" / "last.pt").train(resume=True)
         return
 
+    extras = {k: yaml.safe_load(v) for k, v in (item.split("=", 1) for item in args.set)}
     YOLO(args.model).train(
         data=args.data,
         epochs=args.epochs,
@@ -43,7 +48,7 @@ def main():
         project=str(PROJETO_RUNS),
         name=args.name,
         exist_ok=True,
-        **HIPERPARAMETROS,
+        **{**HIPERPARAMETROS, **extras},
     )
 
 

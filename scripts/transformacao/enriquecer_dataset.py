@@ -81,7 +81,7 @@ def espelhar(origem: Path, destino: Path) -> None:
         shutil.copyfile(caminho_label(img), caminho_label(alvo))
 
 
-def preparar(nome: str, geometricas: list[str], foto: bool, seed: int) -> Path:
+def preparar(nome: str, geometricas: list[str], fotometricas: list[str], seed: int) -> Path:
     raiz = PROCESSADO / nome
     if raiz.exists():
         shutil.rmtree(raiz)
@@ -95,8 +95,8 @@ def preparar(nome: str, geometricas: list[str], foto: bool, seed: int) -> Path:
         img = cv2.imread(str(img_path))
         classes, pts = ler_label(caminho_label(img_path))
         variantes = [(n, *GEOMETRICAS[n](img, pts)) for n in geometricas]
-        if foto:
-            nome_foto = escolha.choice(sorted(FOTOMETRICAS))
+        if fotometricas:
+            nome_foto = escolha.choice(sorted(fotometricas))
             nova = FOTOMETRICAS[nome_foto](img, rng)
             variantes.append(("foto", np.clip(nova, 0, 255).astype(np.uint8), pts))
         for sufixo, nova, novos_pts in variantes:
@@ -113,13 +113,15 @@ def preparar(nome: str, geometricas: list[str], foto: bool, seed: int) -> Path:
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--geometricas", nargs="*", default=list(GEOMETRICAS), choices=list(GEOMETRICAS))
+    parser.add_argument("--fotometricas", nargs="*", default=list(FOTOMETRICAS), choices=list(FOTOMETRICAS),
+                        help="sorteia uma destas por tile")
     parser.add_argument("--sem-foto", action="store_true", help="não gera a variante fotométrica")
     parser.add_argument("--nome", default="crosswalk_enriquecido")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
-    preparar("crosswalk_original", [], False, args.seed)
-    preparar(args.nome, args.geometricas, not args.sem_foto, args.seed)
+    preparar("crosswalk_original", [], [], args.seed)
+    preparar(args.nome, args.geometricas, [] if args.sem_foto else args.fotometricas, args.seed)
 
 
 if __name__ == "__main__":
