@@ -18,7 +18,7 @@ um tipo de caixa delimitadora com rotação, permitindo delimitar com mais
 precisão os objetos. Existem diversas formas de representá-la, sendo que a
 mais comum é a que contém as coordenadas dos 4 pontos do retângulo:
 ```
-class x1, y1, x2, y2, x3, y4, x4, y4
+class x1, y1, x2, y2, x3, y3, x4, y4
 ```
 
 ## Pastas
