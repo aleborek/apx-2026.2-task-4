@@ -76,7 +76,7 @@ def espelhar(origem: Path, destino: Path) -> None:
         alvo = destino / img.name
         alvo.parent.mkdir(parents=True, exist_ok=True)
         if not alvo.exists():
-            alvo.symlink_to(img)
+            alvo.symlink_to(img.resolve())
         caminho_label(alvo).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(caminho_label(img), caminho_label(alvo))
 
