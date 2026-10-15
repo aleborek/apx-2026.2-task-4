@@ -187,6 +187,20 @@ instruções no [GitHub] do programa.
 (.venv) $ xanylabeling
 ```
 
+> Aviso:
+O X-AnyLabeling possui por padrão um limite de tamanho de imagem a ser aberta,
+que na versão 4.1.0, por exemplo, é de 256 MB. Mas isso pode ser contornado
+atribuindo um novo valor limite (em MB) à variável de ambiente
+`QT_IMAGEIO_MAXALLOC`. Por exemplo, para definir o limite de 300 MB:
+``` sh
+(.venv) $ QT_IMAGEIO_MAXALLOC=300 xanylabeling
+```
+ou
+``` sh
+(.venv) $ export QT_IMAGEIO_MAXALLOC=300
+(.venv) $ xanylabeling
+```
+
 ### Abrir pasta
 ```
 Menu -> File -> Open Dir -> my_dataset_obb/xanylabeling
@@ -292,7 +306,7 @@ from ultralytics import YOLO
 model = YOLO("runs/obb/my_train_obb/my_model_obb_v0/weights/best.pt")
 
 # Run inference
-results = model(
+results = model.predict(
     "../imgs/1.png"
     conf=0.10,
     agnostic_nms=True,
