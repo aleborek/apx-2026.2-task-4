@@ -210,6 +210,57 @@ antes do treino. Esse é o fluxo sugerido para a anotação manual das próximas
 gerador de negativos fica disponível para quando entrarem mais folhas ou classes em que
 faltem negativos.
 
+## Revisão humana no X-AnyLabeling
+
+`scripts/osm/revisao_xanylabeling.py` monta o pacote para revisão. Ele pega os tiles do OSM
+(`faixas/`: positivos e negativos do `dataset_osm`; `negativos/`: os do `negativos_osm`,
+inclusive os descartados) e grava um JSON do X-AnyLabeling por imagem, com as caixas já
+desenhadas. O rótulo de cada caixa diz de onde ela veio:
+
+| Rótulo | Origem | O que conferir |
+| :--- | :--- | :--- |
+| `osm_modelo` | Travessia do OSM confirmada pelo modelo; a caixa é a do modelo | Quase sempre certa; ajustar se precisar |
+| `modelo` | Faixa detectada pelo modelo que o OSM não tem (conf ≥ 0,25, no campo de descrição) | Se é mesmo faixa |
+| `osm` | Travessia do OSM sem detecção; caixa geométrica | A mais duvidosa: ajustar ou apagar |
+
+Pacote atual: 466 tiles, com 238 caixas `osm_modelo`, 116 `modelo` e 106 `osm`. Está em
+`Meu Drive/apx-task4/revisao_osm.zip`.
+
+### Fluxo
+
+1. Baixe e descompacte o `revisao_osm.zip`. Instale e abra o X-AnyLabeling como em
+   [yolo_obb.md](yolo_obb.md#anotação): `pip install "x-anylabeling-cvhub[cpu]"`, depois
+   `xanylabeling`.
+2. Abra a pasta com `File -> Open Dir -> revisao_osm/faixas` (depois `negativos`). Cada
+   rótulo aparece com uma cor.
+3. Em cada imagem:
+   * apague as caixas erradas (selecionar e `Delete`);
+   * ajuste as certas, arrastando os vértices ou girando com `z`/`x`/`c`/`v`;
+   * desenhe as faixas que faltam com `Edit -> Create Rotation` (`O`) e o rótulo
+     `crosswalk`;
+   * marque a flag **`revisado`** no painel *Flags*, inclusive nos tiles sem faixa, para
+     confirmar o negativo. Tile duvidoso fica sem a flag e é ignorado.
+
+   Não é preciso renomear as caixas mantidas: na importação, todos os rótulos viram
+   `crosswalk`. Salve com `Ctrl+S` (ou ative o salvamento automático). Navegue com `D`
+   (próxima) e `A` (anterior).
+4. Devolva a pasta `revisao_osm/` revisada ao Drive e rode:
+
+   ```bash
+   python -m scripts.osm.revisao_xanylabeling importar --entrada $DRIVE/revisao_osm
+   python -m scripts.transformacao.enriquecer_dataset --nome crosswalk_atual_osm_rev \
+       --origens dataset_ready data/processed/crosswalk_osm_revisado
+   ```
+
+   O `importar` só usa os tiles com `revisado` e mostra, por origem, quantas caixas o
+   revisor manteve. Esse número é a taxa de acerto real do rótulo automático. Depois é só
+   treinar como nos outros runs.
+
+O export nativo do X-AnyLabeling (`Export -> YOLO OBB`) também funciona com o `classes.txt`
+do pacote, mas gera uma classe por origem. O `importar` junta tudo em `crosswalk` e mede a
+taxa de acerto. O JSON foi testado com o importador, mas a abertura no X-AnyLabeling ainda
+precisa ser conferida na primeira revisão.
+
 ## Outros usos do OSM
 
 | Uso | Dado do OSM | Nas 16 folhas | Avaliação | Vira card? |
@@ -247,6 +298,8 @@ python -m scripts.osm.dataset_osm --ortofotos $DRIVE/Ortofotos --arruamento $DRI
 python -m scripts.osm.refinar_caixas --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt
 python -m scripts.osm.negativos_osm --ortofotos $DRIVE/Ortofotos --arruamento $DRIVE/base_arruamento \
     --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt
+python -m scripts.osm.revisao_xanylabeling exportar --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt \
+    --saida $DRIVE/revisao_osm
 python -m scripts.osm.qualidade_osm --ortofotos $DRIVE/Ortofotos --arruamento $DRIVE/base_arruamento
 python -m scripts.transformacao.enriquecer_dataset --nome crosswalk_atual_osm_ref \
     --origens dataset_ready data/processed/crosswalk_osm_refinado
