@@ -147,40 +147,68 @@ Grades com 12 positivos sorteados, antes e depois do refinamento (`amostra_osm.p
 
 ## Treino comparativo
 
-Todos os runs usam a configuração recomendada: YOLO26n-obb, AdamW fixo e enriquecimento 6×. O
-orçamento é de cerca de 10,4 mil iterações, por isso os runs com OSM têm 77 épocas, já que o
-dataset tem 8.658 imagens contra 6.636. Paciência, `close_mosaic` e `warmup_epochs` foram
-escalados na mesma proporção. Os 337 tiles do OSM entram só no treino e a validação é a mesma
-do DAN058. Fila: `osm_treinos.sh`; avaliação: `data/reports/comparacao_osm.json`.
+Todos os runs usam a configuração recomendada: YOLO26n-obb, AdamW fixo, enriquecimento 6× e
+cerca de 10,4 mil iterações. As épocas foram ajustadas ao tamanho de cada dataset, e
+paciência, `close_mosaic` e `warmup_epochs` foram escalados na mesma proporção. Os tiles do
+OSM entram só no treino e a validação é a mesma do DAN058. Filas: `osm_treinos.sh` e
+`osm_neg.sh`. Avaliação: `data/reports/comparacao_osm.json`.
 
-| | Atual (`ab_y26_enriq_adamw`) | + OSM, caixas geométricas | + OSM, caixas refinadas |
-| :--- | :--- | :--- | :--- |
-| Épocas (melhor) | 100 (87) | 76¹ (53) | 77 (64) |
-| mAP50 | **96,2%** | 94,1% | 96,0% |
-| mAP50-95 | **83,7%** | 81,7% | 82,9% |
-| Precisão / recall por caixa | 88,4% / 96,2% | 85,5% / 94,4% | 87,1% / 92,6% |
-| F1 por tile @0,25 (P / R) | **94,2%** (89,6% / 99,4%) | 88,9% (81,3% / 98,2%) | 92,4% (86,2% / 99,4%) |
-| F1 por tile @0,50 | **95,0%** | 92,8% | 94,2% |
+| | Atual (`ab_y26_enriq_adamw`) | + OSM, caixas geométricas | + OSM, caixas refinadas | + só negativos do OSM |
+| :--- | :--- | :--- | :--- | :--- |
+| Tiles OSM acrescentados | — | 337 (224 pos., 113 neg.) | 337 (224 pos., 113 neg.) | 128 neg. |
+| Épocas (melhor) | 100 (87) | 76¹ (53) | 77 (64) | 90 (82) |
+| mAP50 | **96,2%** | 94,1% | 96,0% | 96,1% |
+| mAP50-95 | **83,7%** | 81,7% | 82,9% | 82,9% |
+| Precisão / recall por caixa | 88,4% / 96,2% | 85,5% / 94,4% | 87,1% / 92,6% | 87,2% / **96,3%** |
+| F1 por tile @0,25 (P / R) | **94,2%** (89,6% / 99,4%) | 88,9% (81,3% / 98,2%) | 92,4% (86,2% / 99,4%) | 92,4% (86,2% / 99,4%) |
+| F1 por tile @0,50 | **95,0%** | 92,8% | 94,2% | 93,6% |
 
 ¹ Parada antecipada pela paciência.
 
-* **Nenhum dos dois runs com OSM superou o modelo atual.** As caixas geométricas pioram
-  tudo: −2 pontos de mAP50-95 e −5 de F1 por tile. As refinadas quase empatam no mAP50
-  (−0,2), mas ficam abaixo nas demais métricas.
-* **A perda vem da precisão por tile,** que cai de 89,6% para 81,3% e 86,2%: o modelo passa a
-  ver faixa em mais tiles negativos. Isso bate com o ruído medido acima. As caixas do OSM sem
-  faixa visível (108 no refinado) ensinam o modelo a disparar em asfalto sem pintura ou em
-  faixa apagada, e no geométrico ainda há faixas sem rótulo e caixas mal ajustadas.
-* **O refinamento pelo modelo recupera boa parte da perda,** o que confirma que o gargalo é a
-  qualidade da caixa e não a quantidade de dados.
-* Ressalva: é um run por configuração (seed 0). Diferenças de 1 ponto ou menos estão dentro
-  da variação esperada entre seeds, mas a queda do run geométrico não está.
+### Negativos do OSM
 
-**Conclusão:** com o dataset atual (1.106 tiles, já enriquecido 6×), acrescentar 337 tiles
-rotulados automaticamente pelo OSM não ajuda. Usado como rótulo direto, o OSM atrapalha. Ele
-serve como **pré-anotação**: indica onde estão as travessias e o modelo propõe as caixas,
-mas uma revisão humana precisa descartar as caixas não confirmadas antes do treino. Esse é
-o fluxo sugerido para a anotação manual das próximas classes.
+`scripts/osm/negativos_osm.py` segue a ideia do Berriel para os negativos:
+- **Candidatos:** em cada trecho do `EIXO_RUA` com travessia, o ponto médio entre duas
+  travessias seguidas e os pontos a 30 m de cada travessia ao longo da rua.
+- **Distância mínima:** o candidato só fica se estiver a pelo menos 30 m de qualquer faixa
+  conhecida (todas as travessias e vias do OSM e as faixas do DAN058).
+- **Filtro do modelo:** como o OSM tem só 1/3 das faixas, o modelo atual descarta os tiles
+  onde detecta faixa com confiança ≥ 0,25. Esses tiles vão para `descartados/`.
+- **Mesmas regras do dataset de positivos:** folhas H10 e H11, máscara de arruamento, sem
+  tocar a validação.
+
+O resultado foi de 129 tiles, com 1 descartado pelo modelo. Com raio de 20 m seriam 145, com 4
+descartados. O volume é limitado pelas cerca de 240 travessias dessas folhas. Na amostra
+revisada (`amostra_osm_negativos.png`), os negativos mantidos são ruas, carros, árvores e
+telhados, alguns difíceis (marcações de faixa de rolamento, letreiros no asfalto). Dos 5
+descartados, 4 têm de fato uma faixa que não está no OSM, então o filtro pega falsos
+negativos reais.
+
+### Leitura dos resultados
+
+* **Nenhum dos três runs com OSM superou o modelo atual.** O pior é o de caixas geométricas:
+  −2 pontos de mAP50-95 e −5 de F1 por tile. O refinado e o de só negativos ficam iguais
+  entre si e cerca de 1 ponto abaixo do atual.
+* **A perda vem da precisão por tile.** O modelo passa a ver faixa em mais tiles negativos da
+  validação: 26 em vez de 19, de 229, no limiar 0,25. No run geométrico o motivo é claro:
+  faixas sem rótulo e caixas mal ajustadas. Mas o run só com negativos, que não tem nenhum
+  rótulo ruidoso, cai exatamente o mesmo que o refinado. Por isso a diferença de cerca de
+  1 ponto entre esses dois e o atual provavelmente é variação entre runs (o atual pode ter
+  sido uma seed favorável), e não efeito do OSM.
+* **Os negativos não trouxeram ganho.** O treino já tem 266 negativos e mais 6× de
+  enriquecimento. A hipótese, ainda não verificada tile a tile, é que os falsos positivos da
+  validação fiquem perto de cruzamentos (marcações parecidas, faixas apagadas), e que
+  negativos no meio da quadra ensinem pouco sobre esses casos.
+* Ressalva: é um run por configuração (seed 0). Para afirmar diferenças de 1 ponto seria
+  preciso repetir o atual e o melhor candidato com 2 ou 3 seeds.
+
+**Conclusão:** com o dataset atual (1.106 tiles, já enriquecido 6×), acrescentar tiles do
+OSM, positivos ou só negativos, não melhora o detector de faixas. Usado como rótulo direto,
+o OSM atrapalha. Ele serve como **pré-anotação**: indica onde estão as travessias e o
+modelo propõe as caixas, mas uma revisão humana precisa descartar as caixas não confirmadas
+antes do treino. Esse é o fluxo sugerido para a anotação manual das próximas classes. O
+gerador de negativos fica disponível para quando entrarem mais folhas ou classes em que
+faltem negativos.
 
 ## Outros usos do OSM
 
@@ -217,6 +245,8 @@ python -m scripts.osm.extrair_osm
 python -m scripts.osm.localizar_tiles --ortofotos $DRIVE/Ortofotos
 python -m scripts.osm.dataset_osm --ortofotos $DRIVE/Ortofotos --arruamento $DRIVE/base_arruamento --folhas H10 H11
 python -m scripts.osm.refinar_caixas --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt
+python -m scripts.osm.negativos_osm --ortofotos $DRIVE/Ortofotos --arruamento $DRIVE/base_arruamento \
+    --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt
 python -m scripts.osm.qualidade_osm --ortofotos $DRIVE/Ortofotos --arruamento $DRIVE/base_arruamento
 python -m scripts.transformacao.enriquecer_dataset --nome crosswalk_atual_osm_ref \
     --origens dataset_ready data/processed/crosswalk_osm_refinado
@@ -226,7 +256,7 @@ A fila de treinos (`osm_treinos.sh`, no Drive) refaz os datasets se o runtime re
 retoma os treinos interrompidos. Avaliação:
 
 ```bash
-python -m scripts.treino.avaliar runs/obb/{ab_y26_enriq_adamw,osm_y26_atual_osm,osm_y26_atual_osm_ref}/weights/best.pt \
+python -m scripts.treino.avaliar runs/obb/{ab_y26_enriq_adamw,osm_y26_atual_osm,osm_y26_atual_osm_ref,osm_y26_atual_neg}/weights/best.pt \
     --saida data/reports/comparacao_osm.json
 ```
 
