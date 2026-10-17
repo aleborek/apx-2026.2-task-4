@@ -36,7 +36,7 @@ municipal e grava `osm_curitiba.gpkg` em **EPSG:31982**, com uma camada por tipo
 | `ciclovias` | `highway=cycleway`, `cycleway*=lane/track` | 2.261 | 147 |
 | `estacionamentos` | `amenity=parking/parking_space` | 1.177 | 154 |
 
-O GeoPackage e o JSON bruto de cada camada estão em `Meu Drive/apx-task4/osm/`.
+O GeoPackage fica em `data/processed/osm/` e o JSON bruto de cada camada em `data/raw/osm/`.
 
 ## Relatório de qualidade do OSM
 
@@ -135,7 +135,7 @@ modelo recomendado (`ab_y26_enriq_adamw`) para refinar:
 ### Amostra revisada
 
 Grades com 12 positivos sorteados, antes e depois do refinamento (`amostra_osm.png` e
-`amostra_osm_refinado.png` em `Meu Drive/apx-task4/reports/`). Revisão visual feita por mim,
+`amostra_osm_refinado.png` em `data/reports/`). Revisão visual feita por mim,
 **ainda pendente de revisão humana**:
 
 * a máscara de arruamento ficou igual à do DAN058;
@@ -150,8 +150,8 @@ Grades com 12 positivos sorteados, antes e depois do refinamento (`amostra_osm.p
 Todos os runs usam a configuração recomendada: YOLO26n-obb, AdamW fixo, enriquecimento 6× e
 cerca de 10,4 mil iterações. As épocas foram ajustadas ao tamanho de cada dataset, e
 paciência, `close_mosaic` e `warmup_epochs` foram escalados na mesma proporção. Os tiles do
-OSM entram só no treino e a validação é a mesma do DAN058. Filas: `osm_treinos.sh` e
-`osm_neg.sh`. Avaliação: `data/reports/comparacao_osm.json`.
+OSM entram só no treino e a validação é a mesma do DAN058. Treinos com
+`scripts.treino.treinar`. Avaliação: `data/reports/comparacao_osm.json`.
 
 | | Atual (`ab_y26_enriq_adamw`) | + OSM, caixas geométricas | + OSM, caixas refinadas | + só negativos do OSM |
 | :--- | :--- | :--- | :--- | :--- |
@@ -179,7 +179,7 @@ OSM entram só no treino e a validação é a mesma do DAN058. Filas: `osm_trein
 
 O resultado foi de 129 tiles, com 1 descartado pelo modelo. Com raio de 20 m seriam 145, com 4
 descartados. O volume é limitado pelas cerca de 240 travessias dessas folhas. Na amostra
-revisada (`amostra_osm_negativos.png`), os negativos mantidos são ruas, carros, árvores e
+revisada (`data/reports/amostra_osm_negativos.png`), os negativos mantidos são ruas, carros, árvores e
 telhados, alguns difíceis (marcações de faixa de rolamento, letreiros no asfalto). Dos 5
 descartados, 4 têm de fato uma faixa que não está no OSM, então o filtro pega falsos
 negativos reais.
@@ -223,8 +223,8 @@ desenhadas. O rótulo de cada caixa diz de onde ela veio:
 | `modelo` | Faixa detectada pelo modelo que o OSM não tem (conf ≥ 0,25, no campo de descrição) | Se é mesmo faixa |
 | `osm` | Travessia do OSM sem detecção; caixa geométrica | A mais duvidosa: ajustar ou apagar |
 
-Pacote atual: 466 tiles, com 238 caixas `osm_modelo`, 116 `modelo` e 106 `osm`. Está em
-`Meu Drive/apx-task4/revisao_osm.zip`.
+Pacote atual: 466 tiles, com 238 caixas `osm_modelo`, 116 `modelo` e 106 `osm`, gerado em
+`data/processed/revisao_osm/`. Para enviar ao revisor, basta compactar essa pasta.
 
 ### Fluxo
 
@@ -244,10 +244,10 @@ Pacote atual: 466 tiles, com 238 caixas `osm_modelo`, 116 `modelo` e 106 `osm`. 
    Não é preciso renomear as caixas mantidas: na importação, todos os rótulos viram
    `crosswalk`. Salve com `Ctrl+S` (ou ative o salvamento automático). Navegue com `D`
    (próxima) e `A` (anterior).
-4. Devolva a pasta `revisao_osm/` revisada ao Drive e rode:
+4. Devolva a pasta revisada para `data/processed/revisao_osm/` e rode:
 
    ```bash
-   python -m scripts.osm.revisao_xanylabeling importar --entrada $DRIVE/revisao_osm
+   python -m scripts.osm.revisao_xanylabeling importar
    python -m scripts.transformacao.enriquecer_dataset --nome crosswalk_atual_osm_rev \
        --origens dataset_ready data/processed/crosswalk_osm_revisado
    ```
@@ -289,24 +289,22 @@ precisa ser conferida na primeira revisão.
 
 ## Como reproduzir
 
-No Colab (ortofotos e arruamento no Drive):
+Com `$ORTOFOTOS` (folhas `*_ORTO.tif` + `.tfw`) e `$ARRUAMENTO` (camadas do IPPUC):
 
 ```bash
 python -m scripts.osm.extrair_osm
-python -m scripts.osm.localizar_tiles --ortofotos $DRIVE/Ortofotos
-python -m scripts.osm.dataset_osm --ortofotos $DRIVE/Ortofotos --arruamento $DRIVE/base_arruamento --folhas H10 H11
+python -m scripts.osm.localizar_tiles --ortofotos $ORTOFOTOS
+python -m scripts.osm.dataset_osm --ortofotos $ORTOFOTOS --arruamento $ARRUAMENTO --folhas H10 H11
 python -m scripts.osm.refinar_caixas --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt
-python -m scripts.osm.negativos_osm --ortofotos $DRIVE/Ortofotos --arruamento $DRIVE/base_arruamento \
+python -m scripts.osm.negativos_osm --ortofotos $ORTOFOTOS --arruamento $ARRUAMENTO \
     --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt
-python -m scripts.osm.revisao_xanylabeling exportar --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt \
-    --saida $DRIVE/revisao_osm
-python -m scripts.osm.qualidade_osm --ortofotos $DRIVE/Ortofotos --arruamento $DRIVE/base_arruamento
+python -m scripts.osm.revisao_xanylabeling exportar --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt
+python -m scripts.osm.qualidade_osm --ortofotos $ORTOFOTOS --arruamento $ARRUAMENTO
 python -m scripts.transformacao.enriquecer_dataset --nome crosswalk_atual_osm_ref \
     --origens dataset_ready data/processed/crosswalk_osm_refinado
 ```
 
-A fila de treinos (`osm_treinos.sh`, no Drive) refaz os datasets se o runtime reiniciar e
-retoma os treinos interrompidos. Avaliação:
+Avaliação:
 
 ```bash
 python -m scripts.treino.avaliar runs/obb/{ab_y26_enriq_adamw,osm_y26_atual_osm,osm_y26_atual_osm_ref,osm_y26_atual_neg}/weights/best.pt \
