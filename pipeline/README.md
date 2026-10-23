@@ -1,5 +1,7 @@
 # Pipeline
 
+## Estrutura de pastas
+
 ```
 ./
 ├── data/
@@ -46,3 +48,10 @@
 ├── conf.py
 └── dataset.yaml
 ```
+
+## Camadas para a máscara
+
+[ARRUAMENTO_QUADRAS](https://ippuc.org.br/geodownloads/SHAPES_SIRGAS/ARRUAMENTO_QUADRAS_SIRGAS.zip) \
+[CALCADAO](https://ippuc.org.br/geodownloads/SHAPES_SIRGAS/CALCADAO_SIRGAS.zip) \
+passeio \
+canteiro_central
