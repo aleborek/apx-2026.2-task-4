@@ -28,6 +28,7 @@ steps_list = [
   # 7,  # Crop predictions (OBBs)
   # 8,  # Validate with VLM
 
+        # TODO:
         # Calculate and export pixel location based on the crop params and CRS
         # or encode metadata beforehand
 ]
@@ -122,13 +123,18 @@ yolo_hiperparams = {
     'box':        7,
     'patience':   30,
 
+    'optimizer': 'AdamW',
+    'lr0':        0.002,
+    'momentum':   0.9,
+    # 'warmup_bias_lr': 0.0,
+
     'batch':      32,
     'workers':    4,
     'fraction':   1.0,
     'seed':       0,
     'cache':      None,
 
-    'exist_ok':   True,  # overrides: does not create <name>-1/, <name>-2/, ...
+    'exist_ok':   True,  # if True, overrides the runs/obb/<project>/<name>/
 }
 
 # runs/obb/<project>/<name>/
