@@ -15,7 +15,7 @@ from file_utils import (
     load_config_file,
     write_dict_values,
     write_dict_yaml,
-    trained_model_path,
+    trained_model,
     list_tiff,
     list_layers,
     mkdirs,
@@ -62,7 +62,7 @@ def main():
     detect_csv_path         = conf.get("detect_csv_path")
     detect_crop_dir_path    = conf.get("detect_crop_dir_path")
 
-    trained_model = trained_model_path(
+    trained_model_path = trained_model(
         yolo_hiperparams["project"],
         yolo_hiperparams["name"],
     )
@@ -171,7 +171,7 @@ def main():
     # 5: Validate
     if 5 in steps_list:
         yolo_val(
-            trained_model,
+            trained_model_path,
             yolo_val_params,
         )
 
@@ -182,7 +182,7 @@ def main():
             list_tiff_predict = list_tiff_predict[:yolo_predict_num_imgs]
 
         yolo_predict(
-            trained_model,
+            trained_model_path,
             yolo_predict_params,
             list_tiff_predict,
             detect_csv_path,

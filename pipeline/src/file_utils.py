@@ -124,7 +124,7 @@ def list_files_subdir(dir_path):
             list_files.append(file_path)
     return list_files
 
-def trained_model_path(project, name):
+def trained_model(project, name):
     return os.path.join("runs", "obb", project, name, "weights", "best.pt")
 
 def list_tiff(dir_path, needs_tfw=True):
