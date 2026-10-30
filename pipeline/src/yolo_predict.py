@@ -1,3 +1,5 @@
+import math
+
 from ultralytics import YOLO
 
 from file_utils import write_list_dict_csv
@@ -5,7 +7,8 @@ from file_utils import write_list_dict_csv
 
 FIELDNAMES = [
     "x1", "y1", "x2", "y2", "x3", "y3", "x4", "y4",
-    "conf", "class_id", "class_name", "path"
+    "conf", "direction", "class_id", "class_name",
+    "path",
 ]
 
 
@@ -20,6 +23,10 @@ def create_res_list_csv(results):
             class_id = int(cl)
             class_name = r.names[class_id]
 
+            dx = p[2] - p[0]
+            dy = p[3] - p[1]
+            direction = math.atan2(dy, dx) % (2*math.pi)
+
             list_dict.append({
                 FIELDNAMES[0]:  round(p[0], 1),
                 FIELDNAMES[1]:  round(p[1], 1),
@@ -30,9 +37,10 @@ def create_res_list_csv(results):
                 FIELDNAMES[6]:  round(p[6], 1),
                 FIELDNAMES[7]:  round(p[7], 1),
                 FIELDNAMES[8]:  round(float(conf), 2),
-                FIELDNAMES[9]:  class_id,
-                FIELDNAMES[10]: class_name,
-                FIELDNAMES[11]: r.path
+                FIELDNAMES[9]:  round(direction, 4),
+                FIELDNAMES[10]: class_id,
+                FIELDNAMES[11]: class_name,
+                FIELDNAMES[12]: r.path,
             })
 
     return list_dict
@@ -62,6 +70,7 @@ if __name__ == "__main__":
             'conf':         0.10,
             'agnostic_nms': True,
             'iou':          0.55,
+            # 'save_txt':     True,
         },
         list_img_path=['data/dataset/annotation/F14-NE_ORTO_13_18.tif'],
         output_csv_path="obb.csv"

@@ -12,17 +12,17 @@ from rasterio.features import rasterize
 
 def load_tiff_geo(file_path, crs_epsg=None):
     """
-    Reads a TIFF file and extracts the metadata. rasterio can automatically
+    Reads a TIFF image and extracts the metadata. rasterio can automatically
     read the metadata in the TFW file if they are there.
     The 'crs_epsg' parameter is for when the CRS is not in the metadata.
     """
 
     with rasterio.open(file_path) as src:
-        dados = src.read()  # (bandas, H, W)
+        data = src.read()
         transform = src.transform
         crs = src.crs if crs_epsg is None else crs_epsg
 
-    img = np.transpose(dados, (1, 2, 0))  # -> (H, W, bandas)
+    img = np.transpose(data, (1, 2, 0))
 
     if img.shape[2] >= 3:
         img = img[:, :, :3]
@@ -98,6 +98,11 @@ def load_config_file(file_path):
 
     return conf
 
+def load_classes_txt(file_path):
+    with open(file_path, "r") as f:
+        list_classes = f.read().splitlines()
+    return list_classes
+
 def write_dict_values(in_dict, dict_key, output_path):
     with open(output_path, "w") as f:
         f.write("\n".join(in_dict[dict_key].values()) + "\n")
@@ -124,7 +129,7 @@ def list_files_subdir(dir_path):
             list_files.append(file_path)
     return list_files
 
-def trained_model(project, name):
+def get_model_path(project, name):
     return os.path.join("runs", "obb", project, name, "weights", "best.pt")
 
 def list_tiff(dir_path, needs_tfw=True):

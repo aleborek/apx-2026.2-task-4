@@ -4,11 +4,11 @@ from ultralytics import YOLO
 from ultralytics.utils import set_logging
 
 
-def yolo_train(yolo_model, hiperparams, train_verbose):
+def yolo_train(yolo_base_model, hiperparams, train_verbose):
     set_logging('ultralytics', verbose=train_verbose)
 
     # Load a pretrained model
-    model = YOLO(yolo_model)
+    model = YOLO(yolo_base_model)
 
     # Train the model
     train_results = model.train(**hiperparams)
@@ -20,7 +20,7 @@ def yolo_train(yolo_model, hiperparams, train_verbose):
 if __name__ == "__main__":
     # Test
     yolo_train(
-        yolo_model="yolo26s-obb.pt",
+        yolo_base_model="yolo26s-obb.pt",
         hiperparams={
             'data':    "dataset.yaml",
             'project': 'train',

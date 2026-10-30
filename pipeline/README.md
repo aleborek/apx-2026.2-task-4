@@ -1,4 +1,4 @@
-# Pipeline
+# Pipeline de inferência
 
 ## Estrutura de pastas
 
@@ -48,6 +48,13 @@
 ├── conf.py
 └── dataset.yaml
 ```
+
+## Classes
+
+- mcc: Marcação de cruzamento rodocicloviário
+- pare
+- ftp-1: Faixa de travessia de pedestres - Tipo Zebrada
+- pem: Setas indicativas de posicionamento na pista para a execução de movimentos
 
 ## Camadas para a máscara
 
