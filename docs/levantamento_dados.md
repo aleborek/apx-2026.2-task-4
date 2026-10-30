@@ -595,9 +595,12 @@ volume.fix.replication   # Corrige réplicas faltantes
 ### 1. Instalação
 
 ```bash
-pip install fiftyone                  # Instalação base 
+pip install fiftyone                  # Instalação base
 pip install fiftyone-brain            # Brain: uniqueness, embeddings, hardness
-# (ou usar uv pip para instalação)
+
+# Linux: o pip do fiftyone não inclui o binário MongoDB — instalar separado:
+pip install fiftyone-db-ubuntu2204    # Ubuntu 22.04+
+# pip install fiftyone-db-rhel        # Red Hat / CentOS
 ```
 
 ---
@@ -664,7 +667,21 @@ fo.launch_app(dataset, remote=True)   # Servidor headless (acesso por SSH tunnel
 ```python
 import fiftyone.brain as fob
 
+# Requer torch instalado (pip install torch --index-url https://download.pytorch.org/whl/cpu)
 fob.compute_uniqueness(dataset)       # Adiciona campo `uniqueness` (0 = duplicata, 1 = único)
+
+# Alternativa sem torch: passar embeddings pré-computados (histograma de cor)
+import numpy as np
+from PIL import Image
+
+def color_histogram(filepath, bins=32):
+    img = Image.open(filepath).convert("RGB").resize((64, 64))
+    arr = np.array(img)
+    hist = np.concatenate([np.histogram(arr[:,:,c], bins=bins, range=(0,256))[0] for c in range(3)])
+    return hist.astype(np.float32) / (np.linalg.norm(hist) + 1e-8)
+
+embeddings = np.stack([color_histogram(s.filepath) for s in dataset.iter_samples()])
+fob.compute_uniqueness(dataset, embeddings=embeddings)
 
 # Selecionar os 20% menos únicos (candidatos a remover antes de anotar)
 low_uniq = dataset.sort_by("uniqueness").limit(int(0.2 * len(dataset)))
@@ -744,7 +761,7 @@ dataset.match(fo.ViewField("vlm_descricao").contains_str("sombra"))
 #### Exportar subset curado para anotação no X-AnyLabeling
 
 ```python
-subset = dataset.match_tags("hard").exclude_tags("near-duplicate")
+subset = dataset.match_tags("hard").match_tags("near-duplicate", bool=False)
 subset.export(
     export_dir="/mnt/seaweedfs/tiles/v1-subset-anotacao/",
     dataset_type=fo.types.ImageDirectory,
@@ -781,3 +798,230 @@ dvc push # envia para SeaweedFS (remote S3 configurado)
 | Treinamento | YOLO | pesos `best.pt` |
 | Avaliação pós-treino | FiftyOne evaluate_detections | mAP, FP/FN por tile |
 | Enriquecimento | VLM local (LLaVA) | campo `vlm_descricao` por sample |
+
+---
+
+---
+
+# 🧪 Relatório de Teste
+
+> **Sobre**
+> Esta seção registra os resultados de um teste prático executado em ambiente isolado, usando os arquivos reais do repositório (`data/img/H10/h10.tif`) como dados de entrada. **Nenhum arquivo fora do sandbox foi modificado.** O objetivo foi verificar se os comandos do cheatsheet acima funcionam tal como escritos — e corrigir os que não funcionaram.
+
+---
+
+## Sandbox
+
+<details>
+<summary><strong>Especificações técnicas (clique para expandir)</strong></summary>
+
+| Item | Valor |
+| :--- | :--- |
+| Sistema | Linux (Ubuntu 22.04) |
+| Python | 3.11.16 |
+| Sandbox path | `/tmp/.../scratchpad/sandbox/` |
+| Dados de entrada | `data/img/H10/h10.tif` — 64 MB, 5336 × 4002 px, 3 bandas |
+| Tiles gerados | 25 × PNG 256 × 256 px (via rasterio) |
+| SeaweedFS | v4.51 (`weed` binary, linux\_amd64) |
+| DVC | 3.67.1 + dvc-s3 3.3.0 |
+| FiftyOne | 1.22.1 + fiftyone-brain 0.25.0 |
+| fiftyone-db-ubuntu2204 | 0.4.0 (MongoDB embutido) |
+| boto3 / s3fs | 1.43.117 / 2026.9.0 |
+
+</details>
+
+---
+
+## O que funcionou
+
+### SeaweedFS — `weed mini`
+
+**Como:** download do binário oficial, `weed mini -dir=./data` em processo único.
+
+**O que foi validado:**
+
+- **Upload via Filer** (porta `8888`):
+
+  ```bash
+  curl -F "file=@tile.png" http://localhost:8888/tiles/
+  # → {"name":"tile.png","size":105072}
+  ```
+
+- **Download via Filer** com verificação de integridade:
+
+  ```bash
+  curl http://localhost:8888/tiles/tile.png -o downloaded.png
+  md5sum tile.png downloaded.png   # ✓ idênticos
+  ```
+
+- **API S3** (porta `8333`) via boto3:
+
+  ```python
+  s3.create_bucket(Bucket="datasets")                          # ✓
+  s3.put_object(Bucket="datasets", Key="tiles/v1/tile.png")   # ✓
+  s3.get_object(Bucket="datasets", Key="tiles/v1/tile.png")   # ✓
+  ```
+
+> **Nota sobre credenciais:** `weed mini` sem `-s3.config` aceita qualquer string como `access_key`/`secret_key`. Para produção, criar um `s3config.json` com identidades reais.
+
+---
+
+### DVC — versionamento completo
+
+**Como:** repo Git zerado no sandbox, remote apontando para pasta local (simulando o SeaweedFS).
+
+**Fluxo validado passo a passo:**
+
+| Passo | Comando | Resultado |
+| :---: | :--- | :--- |
+| 1 | `dvc init` | ✅ Estrutura `.dvc/` criada |
+| 2 | `dvc remote add -d local_remote <path>` | ✅ Remote configurado |
+| 3 | `dvc add data/` | ✅ `data.dvc` gerado com hash SHA256 |
+| 4 | `dvc push` | ✅ **26 files pushed** ao remote |
+| 5 | `git clone <sandbox-repo> <clone-dir>` | ✅ Clone sem dados (só `.dvc`) |
+| 6 | `dvc pull` (no clone) | ✅ **25 tiles recuperados** — idênticos aos originais |
+
+---
+
+### 🔍 FiftyOne — curadoria (com ajustes)
+
+**Como:** 25 tiles carregados do sandbox, uniqueness calculado, subset exportado.
+
+**Funcionamento:**
+
+```python
+dataset = fo.Dataset.from_images_dir("/sandbox/tiles/", name="sandbox-tiles")
+# → Dataset: name=sandbox-tiles, media_type=image, num_samples=25
+
+fob.compute_uniqueness(dataset, embeddings=embeddings)  # ver ajuste 2
+dataset.sort_by("uniqueness").limit(5).tag_samples("near-duplicate")
+
+subset = dataset.match_tags("near-duplicate", bool=False)  # ver ajuste 3
+subset.export(export_dir="/sandbox/tiles-curated/", dataset_type=fo.types.ImageDirectory)
+# → 20 de 25 imagens exportadas
+```
+
+---
+
+## Correções aplicadas 
+
+### Fix 1 — MongoDB não incluído no `pip install fiftyone` no Linux
+
+> **Onde:** ao executar qualquer operação FiftyOne, o processo trava aguardando MongoDB.
+>
+> **Por que:** o `fiftyone` no PyPI para Linux não empacota o binário `mongod`. Sem ele, o FiftyOne não consegue inicializar seu banco interno.
+>
+> **Correção:**
+>
+> ```bash
+> pip install fiftyone-db-ubuntu2204   # Ubuntu 22.04+
+> # pip install fiftyone-db-rhel       # Red Hat / CentOS
+> ```
+
+---
+
+### Fix 2 — `compute_uniqueness` requer PyTorch
+
+> **Onde:** `fob.compute_uniqueness(dataset)` falha com `ImportError: torch not found` quando torch não está instalado.
+>
+> **Por que:** o modelo padrão de embeddings do Brain é baseado em PyTorch. Sem o pacote, o download do modelo não é possível.
+>
+> **Correção:**
+> Adicionada alternativa com embeddings pré-computados via histograma de cor (numpy + PIL) — funciona sem GPU e sem torch, suficiente para detecção de near-duplicatas.
+
+---
+
+### Fix 3 — `dataset.exclude_tags()` não existe na v1.22
+
+> **Onde :** `dataset.match_tags("hard").exclude_tags("near-duplicate")` lança `AttributeError`.
+>
+> **Por que:** o método `exclude_tags` foi renomeado em versões recentes. Na v1.22 o equivalente é `match_tags(tag, bool=False)`.
+>
+> **Correção:**
+>
+> ```python
+> # Antes
+> dataset.match_tags("hard").exclude_tags("near-duplicate")
+>
+> # Depois
+> dataset.match_tags("hard").match_tags("near-duplicate", bool=False)
+> ```
+
+---
+
+## O que falta 
+
+<details>
+<summary><strong>Componentes não testados e pré-requisitos para cada um</strong></summary>
+
+### X-AnyLabeling
+
+É uma aplicação Qt com interface gráfica. Exige variável `DISPLAY` ou servidor X11/Wayland — indisponível em ambiente headless.
+
+**Uso:**
+
+```bash
+pip install x-anylabeling
+x-anylabeling          # abre a GUI no desktop
+```
+
+Ou via AppImage pré-compilado (sem instalação): disponível em [github.com/CVHub520/X-AnyLabeling/releases](https://github.com/CVHub520/X-AnyLabeling/releases).
+
+---
+
+### VLM local (LLaVA / InternVL / Qwen)
+
+Não testado (ausência de instalação da estrutura)
+
+**Uso (via Ollama):**
+
+```bash
+ollama pull llava:7b
+ollama serve &
+# Python: chamar API HTTP localhost:11434
+```
+
+---
+
+### YOLO training +  FiftyOne
+
+Não-testado: requer dataset anotado em formato YOLO (`.txt` + `data.yaml`), que por sua vez depende do X-AnyLabeling ter anotado os tiles.
+
+**Pré-requisitos:**
+
+1. Tiles anotados pelo X-AnyLabeling
+2. `pip install ultralytics`
+3. `yolo train data=data.yaml model=yolo11n.pt epochs=50`
+4. `fiftyone.utils.ultralytics.add_yolo_detections(...)` — testável após treino
+
+---
+
+### DVC + SeaweedFS S3 real
+
+**O que foi testado:** remote local (pasta). A integração S3 real requer:
+
+```bash
+dvc remote add -d seaweed s3://datasets/dvc-store
+dvc remote modify seaweed endpointurl http://localhost:8333
+dvc remote modify seaweed access_key_id admin
+dvc remote modify seaweed secret_access_key secret
+```
+
+</details>
+
+---
+
+## Status
+
+```text
+Ortofoto TIFF → SeaweedFS  ✅ validado
+              → DVC        ✅ validado
+              → FiftyOne   ✅ validado (3 fixes aplicados)
+              → X-AnyLabeling  ⏭ GUI — não testado
+              → YOLO treino    ⏭ requer anotações
+              → FiftyOne eval  ⏭ requer modelo treinado
+              → VLM local      ⏭ requer GPU + modelo
+              → SeaweedFS GeoJSON  ⏭ requer inferência
+```
+
+> **Resumo:** o núcleo de armazenamento e versionamento, e a camada de curadoria pré-anotação estão validados e funcionando. O restante do pipeline depende de infraestrutura (GPU, display) ou de dados que só existirão após a primeira rodada de anotação manual.
