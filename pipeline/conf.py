@@ -9,10 +9,10 @@ list_steps = [
 
         # TODO: filter tiles without EIXO_RUA
 
-    4,  # Print classes from classes.txt
+  # 4,  # Print classes from classes.txt
 
-    5,  # Predict (test)
-    6,  # Crop predictions (OBBs)
+  # 5,  # Predict (test)
+  # 6,  # Crop predictions (OBBs)
   # 7,  # Validate with VLM
 
         # TODO:
@@ -25,7 +25,7 @@ list_steps = [
 tiff_in_dir_path       = 'data/imgs/in'
 tiff_mask_path         = 'data/imgs/mask'
 tiff_tiles_path        = 'data/imgs/tiles'
-tiff_tiles_filter_path = 'data/imgs/tiles_filter'
+tiff_tiles_filter_path = 'data/imgs/tiles_filtered'
 
 tiff_width  = 10_000
 tiff_height = 7_500

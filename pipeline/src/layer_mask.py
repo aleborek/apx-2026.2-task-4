@@ -24,7 +24,6 @@ def apply_mask_img(img_bgr, mask, mask_color):
 
 def layer_mask(img_in_path, img_out_path, list_layers_path, mask_color, crs_epsg):
     img_bgr, metadata_img = load_tiff_geo(img_in_path, crs_epsg)
-    print("metadata:", metadata_img)
 
     for layer in list_layers_path:
         mask = create_mask(layer, metadata_img, img_bgr.shape[:2], mask_color)
@@ -32,6 +31,8 @@ def layer_mask(img_in_path, img_out_path, list_layers_path, mask_color, crs_epsg
     # print(img_bgr)
 
     save_tiff_geo(img_bgr, img_out_path, metadata_img)
+
+    return metadata_img
 
 
 if __name__ == "__main__":

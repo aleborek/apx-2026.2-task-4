@@ -11,6 +11,7 @@ def filter_tiles(in_dir_path, out_dir_path, mask_color, mask_max_pct):
     os.makedirs(out_dir_path, exist_ok=True)
 
     list_files = os.listdir(in_dir_path)
+    num_tiles_filter = 0
 
     for f in list_files:
         tile_path = os.path.join(in_dir_path, f)
@@ -22,7 +23,9 @@ def filter_tiles(in_dir_path, out_dir_path, mask_color, mask_max_pct):
         if match_pct <= mask_max_pct:
             output_path = os.path.join(out_dir_path, f)
             shutil.copy(tile_path, output_path)
+            num_tiles_filter += 1
 
+    return num_tiles_filter
 
 if __name__ == "__main__":
     # Test

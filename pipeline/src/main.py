@@ -56,15 +56,13 @@ def main():
 
     # List input TIFF images
     list_tiff_in = list_tiff(tiff_in_dir_path)
-    print("imgs:", list_tiff_in)
+    print(f"imgs: {list_tiff_in}\n")
 
     # Apply masks
     if 1 in list_steps:
         # List lawers to apply mask
         list_layers_path = list_layers(layers_dir_path, layers_list)
-        print("layers:", list_layers_path)
-
-        print()
+        print(f"layers: {list_layers_path}\n")
 
         for dir_path in [
             tiff_in_dir_path,
@@ -75,33 +73,34 @@ def main():
             mkdirs(dir_path)
 
         for f in list_tiff_in:
-            img_in_path = f
-            img_in_basename = os.path.basename(img_in_path)
+            stem = file_stem(f)
+            img_in_basename = os.path.basename(f)
             img_out_path = os.path.join(tiff_mask_path, img_in_basename)
-            print("output img:", img_out_path)
 
-            layer_mask(
-                img_in_path,
+            metadata_img = layer_mask(
+                f,
                 img_out_path,
                 list_layers_path,
                 mask_color,
                 crs_epsg
             )
-            print()
+            print(f"{stem} metadata: {metadata_img}\n")
 
     # Crop tiles
     if 2 in list_steps:
         for f in list_tiff_in:
+            stem = file_stem(f)
             img_in_basename = os.path.basename(f)
             img_in_path = os.path.join(tiff_mask_path, img_in_basename)
 
-            crop_tiles(
+            num_tiles = crop_tiles(
                 img_in_path,
                 tiff_tiles_path,
                 tile_dimension,
                 tile_overlap
             )
-            print()
+            print(f"{stem}: {num_tiles} tiles")
+        print()
 
     # Filter tiles
     if 3 in list_steps:
@@ -110,13 +109,14 @@ def main():
             in_dir_path  = os.path.join(tiff_tiles_path, stem)
             out_dir_path = os.path.join(tiff_tiles_filter_path, stem)
 
-            filter_tiles(
+            num_tiles_filter = filter_tiles(
                 in_dir_path,
                 out_dir_path,
                 mask_color,
                 mask_max_pct
             )
-            print()
+            print(f"{stem}: {num_tiles_filter} filtered tiles")
+        print()
 
     # Print classes
     if 4 in list_steps:
