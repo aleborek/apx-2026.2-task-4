@@ -1,11 +1,12 @@
 # Pipeline de inferência
 
-## Classes
+## Execução
 
-- mcc: Marcação de cruzamento rodocicloviário
-- pare
-- ftp-1: Faixa de travessia de pedestres - Tipo Zebrada
-- pem: Setas indicativas de posicionamento na pista para a execução de movimentos
+Após editar o arquivo de configuração `conf.py`, a pipeline é executada com:
+
+```py
+$ python3 src/main.py
+```
 
 ## Camadas para a máscara
 
