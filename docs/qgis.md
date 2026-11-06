@@ -45,6 +45,9 @@ Em alguns casos pode haver outros arquivos auxiliares, como:
 
 Esses arquivos juntos compõem a estrutura de um shapefile.
 
+Arquivos .gpkg (GeoPackage) também podem ser abertos, sendo um formato mais
+recente e mais completo em relação aos shapefiles.
+
 ### Exemplo de shapefile do IPPUC
 Baixar zip com o shapefile de arruamento em
 https://ippuc.org.br/geodownloads/geo.htm:
