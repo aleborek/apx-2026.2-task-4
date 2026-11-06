@@ -26,6 +26,7 @@ class x1, y1, x2, y2, x3, y3, x4, y4
 Para realizar um treinamento, é necessário utilizar uma organização mínima
 de pastas. Nos exemplos abaixo, assume-se que o dataset se chama "my_dataset_obb",
 <base_dir> é a pasta raíz de trabalho. Exemplo de conteúdo da pasta de trabalho:
+
 ``` sh
 $ ls
 my_dataset_obb/
@@ -42,6 +43,7 @@ yolo26x-obb.pt
 
 Um arquivo .yaml descreve o dataset, e é lido posteriormente pelo
 [script de treinamento](#treinamento).
+
 ``` sh
 $ cat my_dataset_obb.yaml
 path: <base_dir>/my_dataset_obb
@@ -58,6 +60,7 @@ names:
 Na pasta my_dataset_obb/ usa-se um arquivo classes.txt contentdo as classes na
 mesma ordem em que estão no .yaml, para que o programa de anotação crie as OBBs
 usando os números corretos para cada classe (0, 1, 2, ...):
+
 ``` sh
 $ cat my_dataset_obb/classes.txt
 ciclovia
@@ -74,6 +77,7 @@ cria um JSON para cada uma para uso interno.
 No momento de exportação das anotações, será criado um arquivo .txt para cada
 imagem, contendo as OBBs. Após isso, é preciso separar manualmente entre pastas
 separar manualmente entre as pastas train/ e val/ (de treinamento e validação).
+
 ``` sh
 $ tree my_dataset_obb/
 my_dataset_obb/
@@ -117,6 +121,7 @@ A pasta run/ é criada automaticamente durante momento do treinamento, sendo
 que "my_train_obb" e "my_model_obb_v0" são especificados no
 [script de treinamento](#treinamento).
 Dentro da pasta há o arquivo best.pt para ser usado na [detecção](#detecção).
+
 ``` sh
 $ tree runs/
 runs/
@@ -183,6 +188,7 @@ A instalação também pode ser feita com suporte ao CUDA. Para isso ver as
 instruções no [GitHub] do programa.
 
 ### Abrir programa
+
 ``` sh
 (.venv) $ xanylabeling
 ```
@@ -192,26 +198,68 @@ O X-AnyLabeling possui por padrão um limite de tamanho de imagem a ser aberta,
 que na versão 4.1.0, por exemplo, é de 256 MB. Mas isso pode ser contornado
 atribuindo um novo valor limite (em MB) à variável de ambiente
 `QT_IMAGEIO_MAXALLOC`. Por exemplo, para definir o limite de 300 MB:
+
 ``` sh
 (.venv) $ QT_IMAGEIO_MAXALLOC=300 xanylabeling
 ```
+
 ou
+
 ``` sh
 (.venv) $ export QT_IMAGEIO_MAXALLOC=300
 (.venv) $ xanylabeling
 ```
 
-### Abrir pasta
+### Abrir pasta com imagens
+
+Abrir uma pasta com imagens permite realizar múltiplas anotações e revisões
+em um mesmo espaço de trabalho:
+
 ```
-Menu -> File -> Open Dir -> my_dataset_obb/xanylabeling
+Menu -> File -> Open Dir -> <dir>
 ```
 
-### Criar retângulo com rotação
+### Criar OBB
+
 ```
-Menu -> Edit -> Create Rotation (O) -> selecionar ou digitar o label do objeto (nome da classe)
+Menu -> Edit -> Create Rotation (O)
+-> preencher o primeiro campo (Enter object label) com o nome da classe
 ```
+
+Opcionalmente, o campo de texto `Label description` pode ser preenchido com,
+por exemplo, uma descrição da anotação, uma observação, ou o nome do autor.
+
+É possível modificar uma caixa criada clicando duas vezes sobre ela ou com
+`botão direito -> Edit Label (Ctrl+E)`.
+
+### JSON
+
+Após criar/modificar caixas, um arquivo JSON é automaticamente criado/modificado
+na mesma pasta da imagem anotada (e com o mesmo nome). Nele, ficam contidas
+todas as informações das caixas.
+
+### Auto Use Last Label
+
+A seguinte configuração pode ser desmarcada para evitar a criação de caixas com
+a classe errada, de forma a sempre abrir o diálogo para escolher a classe em vez
+de selecionar automaticamente a última classe usada:
+
+```
+Menu -> Edit -> Auto Use Last Label (Ctrl+Y)
+```
+
+### Mark as Checked
+
+Uma imagem pode ser marcada com um "check" clicando com o botão direito em
+qualquer local da imagem e marcando a opção `Mark as Checked (Ctrl+Alt+K)`.
+
+Isso pode ser útil para, por exemplo, marcar a imagem como revisada.
 
 ### Exportar
+
+A exportação das anotações em `.txt` ocorre na fase de separação do dataset, para
+ser lido no treinamento do YOLO:
+
 ``` sh
 Menu -> Export -> YOLO OBB
 -> Classes file: my_dataset_obb/classes.txt
@@ -219,6 +267,7 @@ Menu -> Export -> YOLO OBB
 ```
 
 Um exemplo de conteúdo de arquivos train/labels/*.txt:
+
 ``` sh
 $ cat train/labels/1.txt
 2 0.5476 0.2374 0.7074 0.3286 0.6590 0.4134 0.4992 0.3222
@@ -260,6 +309,7 @@ PyTorch. Os scripts usando a biblioteca da Ultralytics baixam automaticamente
 esses quando se tenta utilizar um modelo.
 
 ### Instalação
+
 ``` sh
 (.venv) $ pip install ultralytics
 ```
@@ -316,6 +366,7 @@ results[0].show()  # display results
 ```
 
 ## Links
+
 - [Models - Ultralytics](https://docs.ultralytics.com/models)
 - [Bounding Box - Ultralytics](https://www.ultralytics.com/glossary/bounding-box)
 - [Datasets - Ultralytics](https://docs.ultralytics.com/datasets/obb)
