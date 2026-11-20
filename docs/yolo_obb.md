@@ -236,6 +236,9 @@ por exemplo, uma descrição da anotação, uma observação, ou o nome do autor
 É possível modificar uma caixa criada clicando duas vezes sobre ela ou com
 `botão direito -> Edit Label (Ctrl+E)`.
 
+Na fase de revisão, é possível navegar rapidamente pelas imagens com os atalhos
+`A` e `D` do teclado.
+
 ### JSON
 
 Após criar/modificar caixas, um arquivo JSON é automaticamente criado/modificado
