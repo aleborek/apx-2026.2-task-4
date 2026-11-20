@@ -75,8 +75,12 @@ Dentro de my_dataset_obb/ é recomendado criar uma pasta separada xanylabeling/
 cria um JSON para cada uma para uso interno.
 
 No momento de exportação das anotações, será criado um arquivo .txt para cada
-imagem, contendo as OBBs. Após isso, é preciso separar manualmente entre pastas
+imagem, contendo as OBBs. É importante observar se o programa avisa que há
+caixas com partes fora da imagem, caso em que será preciso corrigir.
+
+Após isso, é preciso separar manualmente entre pastas
 separar manualmente entre as pastas train/ e val/ (de treinamento e validação).
+
 
 ``` sh
 $ tree my_dataset_obb/
