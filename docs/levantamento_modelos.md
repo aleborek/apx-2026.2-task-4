@@ -34,7 +34,7 @@ O servidor separa duas coisas:
 
 #### Comparação lado a lado
 
-A interface web mostra todos os runs de um experimento em tabela, com filtros e gráficos sobrepostos de métricas por época. Comparações como *baseline* vs. *enriquecido* ([comparacao_data_augmentation.md](comparacao_data_augmentation.md)) e YOLO11 vs. YOLO26 ([comparacao_yolo11_yolo26.md](comparacao_yolo11_yolo26.md)) deixam de depender de copiar números do terminal.
+A interface web mostra todos os runs de um experimento em tabela, com filtros e gráficos sobrepostos de métricas por época. Comparações como *baseline* vs. *enriquecido* ([analise_deteccao_faixas.md](analise_deteccao_faixas.md)) e YOLO11 vs. YOLO26 (mesmo documento) deixam de depender de copiar números do terminal.
 
 #### 100% local
 
@@ -187,7 +187,7 @@ As transformações fotométricas do projeto foram escritas como **multiplicativ
 
 #### Redundância com o augmentation online
 
-O experimento de [comparação de augmentation](comparacao_data_augmentation.md) mostrou que flips offline acrescentam pouco porque o Ultralytics já espelha online (`fliplr` 0,7, `flipud` 0,1). **Albumentations é mais útil para o que o Ultralytics não cobre: rotações de 90°/270°, sombra direcional e oclusão.**
+O experimento de [comparação de augmentation](analise_deteccao_faixas.md) mostrou que flips offline acrescentam pouco porque o Ultralytics já espelha online (`fliplr` 0,7, `flipud` 0,1). **Albumentations é mais útil para o que o Ultralytics não cobre: rotações de 90°/270°, sombra direcional e oclusão.**
 
 ---
 
