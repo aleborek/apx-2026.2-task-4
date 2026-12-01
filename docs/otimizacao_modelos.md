@@ -86,11 +86,11 @@ O `onnxruntime-gpu` 1.30+ é compilado para **CUDA 13** e usa as bibliotecas CUD
 
 #### Desempenho "bom", não "máximo"
 
-Em CPU Intel o OpenVINO costuma ser mais rápido, e em GPU NVIDIA o TensorRT costuma ser mais rápido. O ORT troca um pouco de desempenho por portabilidade. Os EPs de TensorRT e OpenVINO recuperam parte dessa diferença sem mudar de API. Na medição deste documento, o ORT com CUDA, um tile por vez, **não foi mais rápido que o ORT na CPU** (ver *Medição de referência*).
+Em CPU Intel o OpenVINO costuma ser mais rápido, e em GPU NVIDIA o TensorRT costuma ser mais rápido. O ORT **troca um pouco de desempenho por portabilidade**. Os EPs de TensorRT e OpenVINO recuperam parte dessa diferença sem mudar de API. Na medição deste documento, o ORT com CUDA, um tile por vez, **não foi mais rápido que o ORT na CPU** (ver *Medição de referência*).
 
 #### Quantização INT8: deixar a cabeça de fora
 
-Quantizar a rede inteira estragou as detecções: só **34%** das detecções do modelo original foram reencontradas. A cabeça do YOLO mistura, nos mesmos tensores, coordenadas em pixels (centenas) e confianças (0 a 1), e 8 bits não representam bem as duas escalas. Deixando fora da quantização as operações de decodificação da cabeça (`nodes_to_exclude`) e usando escalas por canal (`per_channel=True`), a concordância subiu para **93%**. O NNCF, chamado pelo Ultralytics no export do OpenVINO, já faz essa exclusão automaticamente e chegou a 99%.
+Quantizar a rede inteira corrompeu as detecções: somente **34%** das detecções do modelo original foram reencontradas. A cabeça do YOLO mistura, nos mesmos tensores, coordenadas em pixels (centenas) e confianças (0 a 1), e 8 bits não representam bem as duas escalas. Deixando fora da quantização as operações de decodificação da cabeça (`nodes_to_exclude`) e usando escalas por canal (`per_channel=True`), a concordância subiu para **93%**. O NNCF, chamado pelo Ultralytics no export do OpenVINO, já faz essa exclusão automaticamente e chegou a 99%.
 
 #### Ganho do INT8 depende da CPU
 
@@ -147,7 +147,7 @@ O OpenVINO 2026.5 **rejeita** o ONNX exportado com a cabeça *end-to-end* (`nms=
 
 #### Calibração representativa
 
-O INT8 aprende as faixas de valores a partir das imagens de calibração. Elas devem ser **tiles reais do projeto** (com a área fora da via em preto), e não imagens genéricas, senão a perda de acurácia aumenta.
+O INT8 aprende as faixas de valores a partir das imagens de calibração. Elas devem ser **tiles reais do projeto** (com a área fora da via em preto), e não imagens genéricas, caso contrário, a perda de acurácia aumenta.
 
 ---
 
@@ -262,13 +262,13 @@ Medido com o [notebook](../notebooks/02-guia-otimizacao-inferencia.ipynb) em uma
 | ONNX Runtime FP32 (CUDA) | GPU | 9,1 | 100% |
 | **TensorRT FP16** | GPU | **1,7** | 100% |
 
-*Inferência:* mediana do tempo só da rede (`r.speed["inference"]` do Ultralytics), um tile por vez. *Concordância:* fração das detecções do `.pt` em FP32 reencontradas com IoU rotacionado ≥ 0,9.
+*Inferência:* mediana do tempo da rede (`r.speed["inference"]` do Ultralytics), um tile por vez. *Concordância:* fração das detecções do `.pt` em FP32 reencontradas com IoU rotacionado ≥ 0,9.
 
 O que os números mostram:
 
-- **Sair do PyTorch já compensa na CPU:** ONNX Runtime e OpenVINO em FP32 são cerca de **3× mais rápidos** que o `.pt`, com as mesmas detecções.
+- **Sair do PyTorch compensa na CPU:** ONNX Runtime e OpenVINO em FP32 são cerca de **3× mais rápidos** que o `.pt`, com as mesmas detecções.
 - **INT8 bem feito:** o OpenVINO INT8 (NNCF) foi o mais rápido em CPU, com 99% de concordância. O INT8 do ONNX Runtime exige deixar a cabeça de fora (34% → 93%) e, nesta CPU sem VNNI, não ficou mais rápido.
-- **GPU com um tile por vez é desperdiçada:** PyTorch e ONNX Runtime na GPU ficaram em ~9 ms, mais lentos que a CPU, porque um tile de 256×256 é pequeno demais e o custo fixo de cada chamada domina. Só o TensorRT (que funde camadas e usa FP16) foi o mais rápido no geral (1,7 ms).
+- **GPU com um tile por vez é desperdiçada:** PyTorch e ONNX Runtime na GPU ficaram em ~9 ms, mais lentos que a CPU, porque um tile de 256×256 é pequeno demais e o custo fixo de cada chamada domina. Somente o TensorRT (que funde camadas e usa FP16) foi o mais rápido no geral (1,7 ms).
 - **Lote e paralelismo:** processando os tiles em **lotes** na GPU (PyTorch), a vazão foi de 62 tiles/s (lote 1) para **515 tiles/s** (lote 48). Na CPU, a fila assíncrona do OpenVINO (`THROUGHPUT`) foi de 240 para **422 tiles/s**.
 - **Pré e pós-processamento pesam:** quanto mais rápida a rede, mais pesa o resto. No TensorRT, o tempo total por tile (incluindo o pré e o pós-processamento em Python) foi de 1,7 para 4,2 ms, 2,5× o da rede sozinha. Otimizar a rede não basta: a detecção precisa processar em lote.
 
