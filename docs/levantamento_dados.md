@@ -883,7 +883,7 @@ dvc push # envia para SeaweedFS (remote S3 configurado)
 
 ---
 
-### 🔍 FiftyOne — curadoria (com ajustes)
+###  FiftyOne — curadoria (com ajustes)
 
 **Como:** 25 tiles carregados do sandbox, uniqueness calculado, subset exportado.
 
