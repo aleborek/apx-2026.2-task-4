@@ -1,0 +1,80 @@
+{
+  "cobertura_por_camada": {
+    "travessias": {
+      "curitiba": 2653,
+      "folhas": 289
+    },
+    "travessias_vias": {
+      "curitiba": 2416,
+      "folhas": 118
+    },
+    "pare": {
+      "curitiba": 2117,
+      "folhas": 54
+    },
+    "semaforos": {
+      "curitiba": 1863,
+      "folhas": 301
+    },
+    "redutores": {
+      "curitiba": 643,
+      "folhas": 39
+    },
+    "ciclovias": {
+      "curitiba": 2261,
+      "folhas": 147
+    },
+    "estacionamentos": {
+      "curitiba": 1177,
+      "folhas": 154
+    }
+  },
+  "travessias_por_tag_crossing": {
+    "(sem tag)": 1479,
+    "marked": 405,
+    "uncontrolled": 330,
+    "traffic_signals": 266,
+    "zebra": 85,
+    "unmarked": 81,
+    "informal": 5,
+    "yes": 1,
+    "footway": 1
+  },
+  "travessias_com_via_footway_crossing": 0.307,
+  "alinhamento": {
+    "dist_travessia_eixo_rua_m_p50_p90": [
+      1.84,
+      9.08
+    ],
+    "dist_travessia_faixa_anotada_m_p50_p90": [
+      0.0,
+      3.85
+    ],
+    "deslocamento_medio_faixa_menos_osm_m": [
+      -0.5,
+      1.81
+    ]
+  },
+  "erro_vs_dan058": {
+    "travessias_osm_na_area_anotada": 106,
+    "precisao_osm (travessia com faixa a <= 5 m)": 0.962,
+    "faixas_anotadas_na_area": 330,
+    "recall_osm (faixa com travessia a <= 5 m)": 0.321,
+    "iou_caixa_osm_x_anotada": {
+      "eixo": {
+        "n": 101,
+        "p50": [
+          0.21
+        ],
+        ">=0,5": 0.089
+      },
+      "via": {
+        "n": 16,
+        "p50": [
+          0.37
+        ],
+        ">=0,5": 0.25
+      }
+    }
+  }
+}

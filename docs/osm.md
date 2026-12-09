@@ -173,7 +173,7 @@ OSM entram só no treino e a validação é a mesma do DAN058. Treinos com
 - **Distância mínima:** o candidato só fica se estiver a pelo menos 30 m de qualquer faixa
   conhecida (todas as travessias e vias do OSM e as faixas do DAN058).
 - **Filtro do modelo:** como o OSM tem só 1/3 das faixas, o modelo atual descarta os tiles
-  onde detecta faixa com confiança ≥ 0,25. Esses tiles vão para `descartados/`.
+  onde detecta faixa com confiança ≥ 0,25. Esses tiles vão para `discarded/`.
 - **Mesmas regras do dataset de positivos:** folhas H10 e H11, máscara de arruamento, sem
   tocar a validação.
 
@@ -213,7 +213,7 @@ faltem negativos.
 ## Revisão humana no X-AnyLabeling
 
 `scripts/osm/revisao_xanylabeling.py` monta o pacote para revisão. Ele pega os tiles do OSM
-(`faixas/`: positivos e negativos do `dataset_osm`; `negativos/`: os do `negativos_osm`,
+(`crossings/`: positivos e negativos do `dataset_osm`; `negatives/`: os do `negativos_osm`,
 inclusive os descartados) e grava um JSON do X-AnyLabeling por imagem, com as caixas já
 desenhadas. O rótulo de cada caixa diz de onde ela veio:
 
@@ -231,7 +231,7 @@ Pacote atual: 466 tiles, com 238 caixas `osm_modelo`, 116 `modelo` e 106 `osm`, 
 1. Baixe e descompacte o `revisao_osm.zip`. Instale e abra o X-AnyLabeling como em
    [yolo_obb.md](yolo_obb.md#anotação): `pip install "x-anylabeling-cvhub[cpu]"`, depois
    `xanylabeling`.
-2. Abra a pasta com `File -> Open Dir -> revisao_osm/faixas` (depois `negativos`). Cada
+2. Abra a pasta com `File -> Open Dir -> revisao_osm/crossings` (depois `negatives`). Cada
    rótulo aparece com uma cor.
 3. Em cada imagem:
    * apague as caixas erradas (selecionar e `Delete`);
@@ -247,19 +247,103 @@ Pacote atual: 466 tiles, com 238 caixas `osm_modelo`, 116 `modelo` e 106 `osm`, 
 4. Devolva a pasta revisada para `data/processed/revisao_osm/` e rode:
 
    ```bash
-   python -m scripts.osm.revisao_xanylabeling importar
-   python -m scripts.transformacao.enriquecer_dataset --nome crosswalk_atual_osm_rev \
+   python -m scripts.osm.revisao_xanylabeling recortar
+   python -m scripts.osm.revisao_xanylabeling importar --entrada data/processed/revisao_osm_recortada
+   python -m scripts.transformacao.enriquecer_dataset --nome crosswalk_atual_rec \
        --origens dataset_ready data/processed/crosswalk_osm_revisado
    ```
 
-   O `importar` só usa os tiles com `revisado` e mostra, por origem, quantas caixas o
-   revisor manteve. Esse número é a taxa de acerto real do rótulo automático. Depois é só
-   treinar como nos outros runs.
+   O `recortar` deixa as caixas dentro do tile, como no DAN058 (ver
+   [Recorte às bordas](#recorte-às-bordas)). O `importar` só usa os tiles com `revisado` e
+   mostra, por origem, quantas caixas o revisor manteve. Esse número é a taxa de acerto real
+   do rótulo automático. O dataset sai no mesmo formato do DAN058 (`positive/` e `negative/`, JSON do
+   X-AnyLabeling ao lado da imagem e `.txt` YOLO-OBB em `labels/`; ver [dataset.md](dataset.md)).
+   Depois é só treinar como nos outros runs.
 
 O export nativo do X-AnyLabeling (`Export -> YOLO OBB`) também funciona com o `classes.txt`
 do pacote, mas gera uma classe por origem. O `importar` junta tudo em `crosswalk` e mede a
-taxa de acerto. O JSON foi testado com o importador, mas a abertura no X-AnyLabeling ainda
-precisa ser conferida na primeira revisão.
+taxa de acerto.
+
+### Resultado da revisão
+
+Revisão feita no X-AnyLabeling: 458 dos 466 tiles marcados como
+`revisado` (8 duvidosos ficaram de fora). Para medir o que mudou em cada caixa, o pacote
+original foi comparado com o revisado.
+
+| Origem | Antes | Mantidas | Sem alteração | Ajustadas | IoU original × revisada (p50 / ≥ 0,9) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `osm_modelo` | 238 | **238 (100%)** | 115 | 123 | 0,97 / 66% |
+| `modelo` | 116 | **112 (97%)** | 27 | 85 | 0,73 / 33% |
+| `osm` (só geometria) | 99 | **0** | — | — | 90 apagadas, 9 redesenhadas |
+
+* **Travessia do OSM confirmada pelo modelo é faixa em 100% dos casos,** e a caixa do
+  modelo já sai boa: mediana de IoU de 0,97 com a versão revisada.
+* **Faixas que só o modelo achou também são reais (97%),** mas as caixas são piores
+  (mediana 0,73) e quase todas precisaram de ajuste.
+* **Travessia do OSM que o modelo não detecta raramente é faixa:** em 90 de 99 não havia
+  pintura visível, e só 9 eram faixas reais, com a caixa redesenhada. Por isso 34 dos 223
+  tiles "positivos" do OSM viraram negativos depois da revisão.
+* **Faixas que ninguém marcou:** o revisor desenhou 29 faixas que nem o OSM nem o modelo
+  tinham.
+* **Negativos:** os 128 negativos mantidos pelo filtro foram confirmados sem nenhuma faixa. O
+  único tile que o modelo descartou tinha mesmo uma faixa.
+
+Na prática, a pré-anotação deixa pouco para o revisor fazer. Ele confirma as caixas
+`osm_modelo`, ajusta as `modelo`, apaga quase todas as `osm` e procura o que ficou faltando.
+Com isso, o dataset do OSM passa a ter 458 tiles revisados (190 com faixa, 268 sem), num
+total de 387 caixas.
+
+### Recorte às bordas
+
+No DAN058, as caixas ficam dentro do tile. Quando a faixa é cortada pela borda, a caixa
+vira o retângulo alinhado aos eixos da parte que fica dentro (546 das 575 caixas que tocam a
+borda); as 28 inclinadas só encostam na borda com um canto, e uma passa 1 px dela. Na
+revisão, as caixas do modelo e as desenhadas à mão podiam passar da borda, e o `.txt` gravado
+só truncava cada vértice em [0, 1], o que deforma a caixa.
+
+O `recortar` aplica a regra do DAN058: caixa inteira dentro do tile fica como está; caixa
+que sai vira o retângulo da parte de dentro. Junto com o recorte, o revisor fez uma segunda
+passada: os 466 tiles ficaram com `revisado`, e o pacote final tem 357 caixas, 206 delas
+recortadas. Nessa versão, o revisor manteve 97 das 116 caixas `modelo` (84%) e desenhou 22
+faixas novas; `osm_modelo` (100%) e `osm` (0%) não mudam.
+
+### Treino com a revisão
+
+Mesma configuração do [treino comparativo](#treino-comparativo), com duas seeds por dataset.
+"Revisado" é a primeira versão da revisão (458 tiles, caixas truncadas na borda); "recortado"
+é a versão final (466 tiles, caixas recortadas como no DAN058).
+
+| Métrica | Atual s0 | Atual s1 | + revisado s0 | + revisado s1 | + recortado s0 | + recortado s1 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Imagens de treino | 6 636 | 6 636 | 9 384 | 9 384 | 9 432 | 9 432 |
+| Épocas (melhor) | 100 (87) | 93 (63) | 71 (60) | 71 (64) | 64 (43) | 70 (70) |
+| mAP50 | **0,962** | 0,958 | 0,954 | 0,958 | 0,952 | 0,953 |
+| mAP50-95 | **0,837** | 0,827 | 0,813 | 0,831 | 0,830 | 0,825 |
+| Tile P@0,25 | **0,896** | 0,853 | 0,863 | 0,849 | 0,876 | 0,841 |
+| Tile R@0,25 | 0,994 | 0,994 | **1,000** | 0,994 | 0,994 | **1,000** |
+| Tile F1@0,25 | **0,942** | 0,918 | 0,927 | 0,916 | 0,931 | 0,914 |
+| Tile F1@0,5 | **0,950** | 0,939 | 0,933 | 0,937 | 0,947 | 0,933 |
+
+Média das duas seeds:
+
+| Treino | mAP50 | mAP50-95 | Tile F1@0,25 | Tile F1@0,5 |
+| :--- | :--- | :--- | :--- | :--- |
+| Atual | **0,960** | **0,832** | **0,930** | **0,944** |
+| Atual + revisado | 0,956 | 0,822 | 0,921 | 0,935 |
+| Atual + recortado | 0,953 | 0,828 | 0,923 | 0,940 |
+
+* **O recorte recupera parte da perda.** Com as caixas recortadas, o mAP50-95 sobe de 0,822
+  para 0,828 e o F1@0,5 de 0,935 para 0,940, perto do atual. Truncar vértice por vértice
+  deformava as caixas, e o recorte desfaz isso.
+* **Os tiles do OSM não melhoram o detector nessa validação.** Mesmo recortado, o atual +
+  OSM fica de 0,004 a 0,008 abaixo do atual em todas as médias. A diferença é menor que a
+  variação entre seeds do mesmo dataset: só a troca de seed muda 0,011 no mAP50-95 e 0,024
+  no F1@0,25 do atual.
+* **A validação limita a leitura.** Ela é toda de outras regiões (os tiles do OSM são das
+  folhas H10–H11) e já está perto do teto, com recall por tile de 0,99 a 1,00. Ganhos da
+  revisão em áreas novas ou em mais folhas não aparecem aqui.
+
+Resultados em `data/reports/comparacao_rev41.json` e `data/reports/comparacao_rec41.json`.
 
 ## Outros usos do OSM
 
@@ -285,7 +369,7 @@ precisa ser conferida na primeira revisão.
   confiança; todos são positivos, e por isso também foram excluídos pela posição do nome.
 * **Refinamento depende do modelo atual:** o dataset refinado herda os acertos e os erros
   dele. É uma pré-anotação para revisão humana, não um rótulo final.
-* Uma seed por treino.
+* Uma seed por treino, exceto na comparação com a revisão (duas seeds).
 
 ## Como reproduzir
 
@@ -299,6 +383,9 @@ python -m scripts.osm.refinar_caixas --pesos runs/obb/ab_y26_enriq_adamw/weights
 python -m scripts.osm.negativos_osm --ortofotos $ORTOFOTOS --arruamento $ARRUAMENTO \
     --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt
 python -m scripts.osm.revisao_xanylabeling exportar --pesos runs/obb/ab_y26_enriq_adamw/weights/best.pt
+# após a revisão humana:
+python -m scripts.osm.revisao_xanylabeling recortar
+python -m scripts.osm.revisao_xanylabeling importar --entrada data/processed/revisao_osm_recortada
 python -m scripts.osm.qualidade_osm --ortofotos $ORTOFOTOS --arruamento $ARRUAMENTO
 python -m scripts.transformacao.enriquecer_dataset --nome crosswalk_atual_osm_ref \
     --origens dataset_ready data/processed/crosswalk_osm_refinado
