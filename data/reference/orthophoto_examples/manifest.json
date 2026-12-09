@@ -1,0 +1,47 @@
+[
+  {
+    "file": "crosswalk_occluded_by_car.png",
+    "class": "CROSSWALK",
+    "caption": "Real pedestrian crosswalk partially occluded by a parked car sitting on top of the stripes (H20-SE tile). Still a CROSSWALK - an object covering part of the paint should not push the answer to LINHA, OUTRO or FALSO."
+  },
+  {
+    "file": "hard_fp_striped_roof_g21so.png",
+    "class": "FALSO",
+    "caption": "Corrugated/striped rooftop seen from directly above (G21-SO tile). A recurring false positive across multiple tiles in this project: the alternating light/dark roof tiles look like road stripes from above, but this is a roof, not pavement - FALSO."
+  },
+  {
+    "file": "crosswalk_in_building_shadow.png",
+    "class": "CROSSWALK",
+    "caption": "Real pedestrian crosswalk with part of the stripes darkened by building shadow (H20-SE tile). Still a CROSSWALK - shadow changes contrast, not what the paint is."
+  },
+  {
+    "file": "hard_fp_dirt_lot.png",
+    "class": "FALSO",
+    "caption": "Bare dirt/gravel lot with parked cars and no pavement markings at all (G21-SO tile). FALSO."
+  },
+  {
+    "file": "crosswalk_in_tree_shadow.png",
+    "class": "CROSSWALK",
+    "caption": "Real pedestrian crosswalk under dappled tree shadow, stripes partly broken up by leaf shade (I5-SO tile). Still a CROSSWALK despite the irregular lighting."
+  },
+  {
+    "file": "hard_fp_vegetation.png",
+    "class": "FALSO",
+    "caption": "Plain grass and low vegetation in a rural area, no road or pavement anywhere nearby (I24-SE tile). FALSO - the detector sometimes flags random grass patterns as candidates."
+  },
+  {
+    "file": "crosswalk_near_parking.png",
+    "class": "CROSSWALK",
+    "caption": "Clean pedestrian crosswalk next to a parking area, good lighting, no occlusion (I5-SO tile) - another confident baseline example."
+  },
+  {
+    "file": "hard_fp_striped_roof_i5so.png",
+    "class": "FALSO",
+    "caption": "Same false-positive pattern as the other striped-roof example, from a different tile (I5-SO) and roof material - confirms it is not specific to one building. Still FALSO, not LINHA or CROSSWALK."
+  },
+  {
+    "file": "crosswalk_clean_reference.png",
+    "class": "CROSSWALK",
+    "caption": "Clean, unoccluded pedestrian crosswalk, full zebra pattern (H20-SE tile) - baseline example of a confident CROSSWALK."
+  }
+]

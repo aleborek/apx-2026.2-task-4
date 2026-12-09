@@ -76,21 +76,23 @@ def espelhar(origem: Path, destino: Path) -> None:
         alvo = destino / img.name
         alvo.parent.mkdir(parents=True, exist_ok=True)
         if not alvo.exists():
-            alvo.symlink_to(img)
+            alvo.symlink_to(img.resolve())
         caminho_label(alvo).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(caminho_label(img), caminho_label(alvo))
 
 
-def preparar(nome: str, geometricas: list[str], fotometricas: list[str], seed: int) -> Path:
+def preparar(nome: str, geometricas: list[str], fotometricas: list[str], seed: int,
+             origens: tuple[Path, ...] = (DATASET_ORIGINAL,)) -> Path:
     raiz = PROCESSADO / nome
     if raiz.exists():
         shutil.rmtree(raiz)
-    espelhar(DATASET_ORIGINAL / "images" / "train", raiz / "images" / "train")
-    espelhar(DATASET_ORIGINAL / "images" / "val", raiz / "images" / "val")
+    for origem in origens:
+        espelhar(origem / "images" / "train", raiz / "images" / "train")
+    espelhar(origens[0] / "images" / "val", raiz / "images" / "val")
 
     rng = np.random.default_rng(seed)
     escolha = random.Random(seed)
-    originais = listar_imagens(DATASET_ORIGINAL / "images" / "train")
+    originais = [p for o in origens for p in listar_imagens(o / "images" / "train")]
     for img_path in originais:
         img = cv2.imread(str(img_path))
         classes, pts = ler_label(caminho_label(img_path))
@@ -118,10 +120,12 @@ def main():
     parser.add_argument("--sem-foto", action="store_true", help="não gera a variante fotométrica")
     parser.add_argument("--nome", default="crosswalk_enriquecido")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--origens", nargs="+", type=Path, default=[DATASET_ORIGINAL],
+                        help="datasets cujos tiles de treino são juntados; a validação vem do primeiro")
     args = parser.parse_args()
 
     preparar("crosswalk_original", [], [], args.seed)
-    preparar(args.nome, args.geometricas, [] if args.sem_foto else args.fotometricas, args.seed)
+    preparar(args.nome, args.geometricas, [] if args.sem_foto else args.fotometricas, args.seed, tuple(args.origens))
 
 
 if __name__ == "__main__":

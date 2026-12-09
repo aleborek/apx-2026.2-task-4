@@ -1,9 +1,11 @@
+.env
 .venv/
+
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-.DS_Store
+
 .DS_Store
 
-data/amostra_orto/
-data/processed/*_demo/
+*.pt
+*.tif

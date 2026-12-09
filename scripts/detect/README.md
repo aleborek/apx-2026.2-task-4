@@ -224,7 +224,7 @@ Comparei os 4 citados em `docs/language_models/README.md` pra rodar
 | Modelo | Variante viável em 8GB? | Instalação | Por que descartado (ou não) |
 |---|---|---|---|
 | **InternVL3.5** | Sim — `1B` (1,1B parâmetros) | `pip install transformers` puro, `AutoModel.from_pretrained(..., trust_remote_code=True)` | **Escolhido**: só ele cabe confortavelmente, sem repo/conda customizado, licença MIT |
-| Qwen3-VL | Não confortável — variante recomendada leve é 8B (16-24GB+) | Ollama/MLX | Pesado demais pro hardware disponível |
+| Qwen3-VL | **Atualização**: existe variante oficial pequena, `Qwen3-VL-4B-Instruct` — em MLX 4-bit roda bem nesta máquina (ver seção abaixo) | `pip install mlx-vlm` | Não mais descartado por inviabilidade — ver `classificar_deteccoes_qwen.py` |
 | GeoChat | Não — sem variante pequena documentada | Ambiente conda dedicado, stack LLaVA-1.5 completa | Instalação pesada e específica; treinado majoritariamente em satélite de baixa resolução, não ortofoto de 8cm/px |
 | EarthDial | Não — backbone Phi-3-mini (~3,8B) + foco multi-sensor | Repo de pesquisa (CVPR 2025), sem integração `transformers` direta | Mais pesado, voltado a dado multi-sensor/multi-temporal que não é o nosso caso (RGB comum) |
 
@@ -281,3 +281,25 @@ prática: hoje o VLM serve bem só pra binário **"tem sinalização real ou
 subclasse que ele escolhe entre `CROSSWALK`/`LINHA`/`INSCRICAO`/`OUTRO`.
 Melhorar isso provavelmente exige um modelo maior (4B/8B) ou prompt com
 exemplos (few-shot), não testado ainda.
+
+## Alternativa: Qwen3-VL (`classificar_deteccoes_qwen.py`)
+
+Mesmo CLI de `classificar_deteccoes.py` (mesmo prompt, mesmas classes,
+mesma lógica de recorte), trocando o modelo por
+**Qwen3-VL-4B-Instruct**, na versão MLX quantizada em 4-bit (formato
+nativo da Apple Silicon - é o que cabe em ~8GB de RAM sem GPU dedicada;
+em precisão normal o modelo não cabe nesta máquina):
+
+```bash
+pip install mlx-vlm
+python classificar_deteccoes_qwen.py deteccoes.csv ortofoto.tif deteccoes_classificadas.csv
+```
+
+Mesmas flags de `classificar_deteccoes.py` (`--modelo`, `--margem`,
+`--descartar-falso`). Testado nas 55 detecções de `H20-SE` + `G21-SO`:
+resultado e desempenho completos em
+`docs/language_models/teste_qwen3vl.md` - resumo rápido: ~1,7s por
+recorte, ~4,2GB de pico de memória, e acertou os dois falsos positivos
+conhecidos (telhado listrado, pátio de terra) que o InternVL3.5 não
+pegava. Ainda é candidato em avaliação, não o padrão do pipeline - ver
+`docs/language_models/decisao_llm_pipeline.md` pro critério de troca.
