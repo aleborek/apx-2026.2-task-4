@@ -4,16 +4,12 @@ import shutil
 from layer_mask   import layer_mask
 from crop_tiles   import crop_tiles
 from filter_tiles import filter_tiles
-from yolo_train   import yolo_train
-from yolo_val     import yolo_val
 from yolo_predict import yolo_predict
 from crop_detect  import crop_detect
 
 from file_utils import (
     file_stem,
-    list_files_subdir,
     load_config_file,
-    load_classes_txt,
     list_tiff,
     list_layers,
     mkdirs,
@@ -44,11 +40,10 @@ def main():
     tile_dimension          = conf.get("tile_dimension")
     tile_overlap            = conf.get("tile_overlap")
 
-    classes_txt_path        = conf.get("classes_txt_path")
-
     yolo_model_path         = conf.get("yolo_model_path")
     yolo_predict_params     = conf.get("yolo_predict_params")
     yolo_predict_num_imgs   = conf.get("yolo_predict_num_imgs")
+    yolo_predict_show       = conf.get("yolo_predict_show")
 
     detect_csv_path         = conf.get("detect_csv_path")
     detect_crop_dir_path    = conf.get("detect_crop_dir_path")
@@ -118,13 +113,8 @@ def main():
             print(f"{stem}: {num_tiles_filter} filtered tiles")
         print()
 
-    # Print classes
-    if 4 in list_steps:
-        list_classes = load_classes_txt(classes_txt_path)
-        print(list_classes)
-
     # Predict
-    if 5 in list_steps:
+    if 4 in list_steps:
         list_tiff_predict = []
         for f in list_tiff_in:
             stem = file_stem(f)
@@ -141,22 +131,17 @@ def main():
             yolo_predict_params,
             list_tiff_predict,
             detect_csv_path,
+            yolo_predict_show,
         )
 
     # Crop predictions
-    if 6 in list_steps:
+    if 5 in list_steps:
         mkdirs(detect_crop_dir_path)
 
         crop_detect(
             detect_csv_path,
             detect_crop_dir_path,
         )
-
-    # Validate with VLM
-    if 7 in list_steps:
-        pass
-        # vlm_validate()
-
 
 if __name__ == "__main__":
     main()

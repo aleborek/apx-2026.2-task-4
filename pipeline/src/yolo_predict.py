@@ -45,7 +45,7 @@ def create_res_list_csv(results):
 
     return list_dict
 
-def yolo_predict(yolo_model, detect_params, list_img_path, output_csv_path):
+def yolo_predict(yolo_model, detect_params, list_img_path, output_csv_path, show=False):
 
     # Load model
     model = YOLO(yolo_model)
@@ -54,8 +54,9 @@ def yolo_predict(yolo_model, detect_params, list_img_path, output_csv_path):
     results = model.predict(list_img_path, **detect_params)
 
     # Display results
-    for r in results:
-        r.show()
+    if show:
+        for r in results:
+            r.show()
 
     # Save results
     list_dict_res = create_res_list_csv(results)
@@ -73,5 +74,5 @@ if __name__ == "__main__":
             # 'save_txt':     True,
         },
         list_img_path=['data/dataset/annotation/F14-NE_ORTO_13_18.tif'],
-        output_csv_path="obb.csv"
+        output_csv_path="obb.csv",
     )

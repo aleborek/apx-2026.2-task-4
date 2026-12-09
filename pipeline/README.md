@@ -1,8 +1,14 @@
 # Pipeline de inferência
 
-## Execução
+Pipeline com etapas customizáveis, incluindo aplicação de máscaras a partir de
+camadas, corte em tiles e inferência. Atualmente, os resultados são escritos em
+um arquivo CSV e os recortes das caixas de detecção podem ser salvos.
 
-Após editar o arquivo de configuração `conf.py`, a pipeline é executada com:
+## Configuração
+
+Toda a configuração da pipeline se encontra no arquivo `conf.py`.
+
+## Execução
 
 ```py
 $ python3 src/main.py
@@ -20,29 +26,11 @@ $ python3 src/main.py
 - passeio
 - canteiro_central
 
-## Estrutura de pastas
+## Sugestão de estrutura de pastas
 
 ```
 ./
 ├── data/
-│   ├── dataset/
-│   │   ├── annotation/
-│   │   │   ├── *_ORTO_<ln>_<col>.tif
-│   │   │   └── *_ORTO_<ln>_<col>.json
-│   │   ├── train/
-│   │   │   ├── images/
-│   │   │   │   └── *_ORTO_<r>_<c>.tif
-│   │   │   └── labels/
-│   │   │       └── *_ORTO_<r>_<c>.txt
-│   │   ├── val/
-│   │   │   ├── images/
-│   │   │   │   └── *_ORTO_<r>_<c>.tif
-│   │   │   └── labels/
-│   │   │       └── *_ORTO_<r>_<c>.txt
-│   │   ├── test/
-│   │   │   └── images/
-│   │   │       └── *_ORTO_<r>_<c>.tif
-│   │   └── classes.txt
 │   ├── imgs/
 │   │   ├── in/
 │   │   │   ├── *_ORTO.tif
@@ -52,10 +40,10 @@ $ python3 src/main.py
 │   │   │   └── *_ORTO.tfw
 │   │   ├── tiles/
 │   │   │   └── *_ORTO/
-│   │   │       └── *_ORTO_<pixel_ln>_<pixel_col>.tif
+│   │   │       └── *_ORTO_<px_ln>_<px_col>.tif
 │   │   └── tiles_filtered/
 │   │       └── *_ORTO/
-│   │           └── *_ORTO_<pixel_ln>_<pixel_col>.tif
+│   │           └── *_ORTO_<px_ln>_<px_col>.tif
 │   ├── layers/
 │   │   ├── <layer1>/
 │   │   │   ├── <layer1>.shp
@@ -65,6 +53,5 @@ $ python3 src/main.py
 │   └── detections.csv
 ├── src/
 │   └── *.py
-├── conf.py
-└── dataset.yaml
+└── conf.py
 ```
