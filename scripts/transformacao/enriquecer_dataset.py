@@ -71,12 +71,14 @@ FOTOMETRICAS = {"brilho_contraste": brilho_contraste, "gamma": gamma, "gradiente
 
 
 def espelhar(origem: Path, destino: Path) -> None:
-    """Cria symlinks das imagens e copia os labels, achatando positive/negative."""
+    """Cria symlinks das imagens (e dos JSON) e copia os labels, achatando positive/negative."""
     for img in listar_imagens(origem):
         alvo = destino / img.name
         alvo.parent.mkdir(parents=True, exist_ok=True)
         if not alvo.exists():
             alvo.symlink_to(img.resolve())
+        if img.with_suffix(".json").exists() and not alvo.with_suffix(".json").exists():
+            alvo.with_suffix(".json").symlink_to(img.with_suffix(".json").resolve())
         caminho_label(alvo).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(caminho_label(img), caminho_label(alvo))
 

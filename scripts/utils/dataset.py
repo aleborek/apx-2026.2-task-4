@@ -49,6 +49,7 @@ def escrever_yaml(raiz_dataset: Path) -> Path:
         "names": dict(enumerate(CLASSES)),
     }
     destino.write_text(yaml.safe_dump(conteudo, sort_keys=False))
+    (raiz_dataset / "classes.txt").write_text("\n".join(CLASSES) + "\n")
     return destino
 
 
