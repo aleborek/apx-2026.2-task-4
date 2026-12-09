@@ -9,3 +9,6 @@ __pycache__/
 
 *.pt
 *.tif
+
+# Saídas dos notebooks de demonstração (modelos exportados, tiles, runs locais)
+data/processed/notebook_demo/
