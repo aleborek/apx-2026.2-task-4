@@ -4,7 +4,7 @@ Sobre cada trecho do EIXO_RUA com travessia conhecida, os candidatos são o pont
 duas travessias consecutivas e os pontos a --raio metros de cada travessia. Um candidato fica
 se estiver a pelo menos --raio de qualquer faixa conhecida (todas as travessias e vias do OSM
 e as faixas anotadas no DAN058). Como o OSM tem só parte das faixas, com --pesos o modelo
-descarta os tiles onde detecta faixa (possíveis falsos negativos), que vão para `descartados/`.
+descarta os tiles onde detecta faixa (possíveis falsos negativos), que vão para `discarded/`.
 
 Executar: python -m scripts.osm.negativos_osm --ortofotos ... --arruamento ... --pesos best.pt
 """
@@ -70,7 +70,7 @@ def main():
 
     raiz = PROCESSADO / args.nome
     shutil.rmtree(raiz, ignore_errors=True)
-    destino, descartados = raiz / "images" / "train", raiz / "descartados"
+    destino, descartados = raiz / "images" / "train", raiz / "discarded"
     destino.mkdir(parents=True)
     descartados.mkdir()
     espelhar(DATASET_ORIGINAL / "images" / "val", raiz / "images" / "val")
