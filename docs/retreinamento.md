@@ -1,6 +1,6 @@
 # Retreinamento do detector à medida que entram novas detecções
 
-Este documento descreve como o detector de sinalização é retreinado quando entram novas folhas
+Aqui está descrito como o detector de sinalização é retreinado quando entram novas folhas
 anotadas ou detecções revisadas. Também registra a linha de base atual, que serve de comparação.
 O dataset é o descrito em [dataset_sinalizacao.md](dataset_sinalizacao.md).
 
