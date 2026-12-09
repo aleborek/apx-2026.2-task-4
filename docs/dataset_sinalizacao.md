@@ -79,6 +79,7 @@ vizinho e de quem é a caixa na sobreposição.
 ## Como rodar
 
 ```bash
+pip install -r requirements.txt
 python -m scripts.transformacao.montar_dataset --origem <pasta tiles_mask_filter> --saida dataset_sinalizacao
 ```
 
