@@ -1,0 +1,247 @@
+{
+  "pasta": "runs/obb/tune42",
+  "iteracoes": 40,
+  "base": {
+    "iteration": 1,
+    "fitness": 0.73465,
+    "hyperparameters": {
+      "lr0": 0.002,
+      "lrf": 0.01,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "box": 7,
+      "cls": 0.5,
+      "hsv_h": 0.03,
+      "hsv_s": 1.0,
+      "hsv_v": 0.5,
+      "degrees": 10,
+      "translate": 0.2,
+      "scale": 0.2,
+      "shear": 5,
+      "flipud": 0.1,
+      "fliplr": 0.7,
+      "mosaic": 1.0,
+      "mixup": 0.2,
+      "copy_paste": 0.1
+    },
+    "datasets": {
+      "crosswalk_tune": {
+        "metrics/precision(B)": 0.86755,
+        "metrics/recall(B)": 0.85717,
+        "metrics/mAP50(B)": 0.91159,
+        "metrics/mAP50-95(B)": 0.73465,
+        "val/box_loss": 0.63801,
+        "val/cls_loss": 0.55388,
+        "val/l1_loss": 0.25771,
+        "val/angle_loss": 0.03246,
+        "fitness": 0.73465
+      }
+    },
+    "save_dirs": {
+      "crosswalk_tune": "runs/obb/multitrain/crosswalk_tune"
+    }
+  },
+  "melhores": [
+    {
+      "iteration": 40,
+      "fitness": 0.78666,
+      "hyperparameters": {
+        "lr0": 0.00217,
+        "lrf": 0.19818,
+        "momentum": 0.89585,
+        "weight_decay": 0.00057,
+        "box": 17.32785,
+        "cls": 2.4011,
+        "hsv_h": 0.02676,
+        "hsv_s": 0.47756,
+        "hsv_v": 0.8835,
+        "degrees": 2.54088,
+        "translate": 0.18685,
+        "scale": 0.13856,
+        "shear": 4.32526,
+        "flipud": 0.2375,
+        "fliplr": 0.76072,
+        "mosaic": 1.0,
+        "mixup": 0.0,
+        "copy_paste": 0.1
+      },
+      "datasets": {
+        "crosswalk_tune": {
+          "metrics/precision(B)": 0.88631,
+          "metrics/recall(B)": 0.9037,
+          "metrics/mAP50(B)": 0.94587,
+          "metrics/mAP50-95(B)": 0.78666,
+          "val/box_loss": 1.38703,
+          "val/cls_loss": 2.25086,
+          "val/l1_loss": 0.44369,
+          "val/angle_loss": 0.02623,
+          "fitness": 0.78666
+        }
+      },
+      "save_dirs": {
+        "crosswalk_tune": "runs/obb/multitrain-40/crosswalk_tune"
+      }
+    },
+    {
+      "iteration": 34,
+      "fitness": 0.78374,
+      "hyperparameters": {
+        "lr0": 0.00156,
+        "lrf": 0.01,
+        "momentum": 0.91697,
+        "weight_decay": 0.00037,
+        "box": 12.31449,
+        "cls": 2.01041,
+        "hsv_h": 0.00537,
+        "hsv_s": 0.78636,
+        "hsv_v": 0.47707,
+        "degrees": 5.63943,
+        "translate": 0.3286,
+        "scale": 0.13856,
+        "shear": 3.47938,
+        "flipud": 0.02145,
+        "fliplr": 0.7,
+        "mosaic": 0.81146,
+        "mixup": 0.01306,
+        "copy_paste": 0.01096
+      },
+      "datasets": {
+        "crosswalk_tune": {
+          "metrics/precision(B)": 0.8766,
+          "metrics/recall(B)": 0.91111,
+          "metrics/mAP50(B)": 0.94135,
+          "metrics/mAP50-95(B)": 0.78374,
+          "val/box_loss": 1.03099,
+          "val/cls_loss": 1.89381,
+          "val/l1_loss": 0.43549,
+          "val/angle_loss": 0.02836,
+          "fitness": 0.78374
+        }
+      },
+      "save_dirs": {
+        "crosswalk_tune": "runs/obb/multitrain-34/crosswalk_tune"
+      }
+    },
+    {
+      "iteration": 31,
+      "fitness": 0.78309,
+      "hyperparameters": {
+        "lr0": 0.00228,
+        "lrf": 0.1708,
+        "momentum": 0.90664,
+        "weight_decay": 0.00043,
+        "box": 17.32785,
+        "cls": 2.4011,
+        "hsv_h": 0.0,
+        "hsv_s": 0.91347,
+        "hsv_v": 0.42217,
+        "degrees": 7.96707,
+        "translate": 0.30081,
+        "scale": 0.13856,
+        "shear": 3.31342,
+        "flipud": 0.2375,
+        "fliplr": 0.73625,
+        "mosaic": 0.85515,
+        "mixup": 0.0,
+        "copy_paste": 0.1
+      },
+      "datasets": {
+        "crosswalk_tune": {
+          "metrics/precision(B)": 0.88274,
+          "metrics/recall(B)": 0.91077,
+          "metrics/mAP50(B)": 0.9371,
+          "metrics/mAP50-95(B)": 0.78309,
+          "val/box_loss": 1.43722,
+          "val/cls_loss": 2.06754,
+          "val/l1_loss": 0.4494,
+          "val/angle_loss": 0.0255,
+          "fitness": 0.78309
+        }
+      },
+      "save_dirs": {
+        "crosswalk_tune": "runs/obb/multitrain-31/crosswalk_tune"
+      }
+    },
+    {
+      "iteration": 21,
+      "fitness": 0.77818,
+      "hyperparameters": {
+        "lr0": 0.00217,
+        "lrf": 0.01,
+        "momentum": 0.91021,
+        "weight_decay": 0.00055,
+        "box": 17.32785,
+        "cls": 2.4011,
+        "hsv_h": 0.02676,
+        "hsv_s": 0.81096,
+        "hsv_v": 0.50301,
+        "degrees": 0.0,
+        "translate": 0.18685,
+        "scale": 0.13856,
+        "shear": 3.31342,
+        "flipud": 0.2375,
+        "fliplr": 0.7,
+        "mosaic": 1.0,
+        "mixup": 0.0,
+        "copy_paste": 0.1
+      },
+      "datasets": {
+        "crosswalk_tune": {
+          "metrics/precision(B)": 0.9222,
+          "metrics/recall(B)": 0.86667,
+          "metrics/mAP50(B)": 0.94455,
+          "metrics/mAP50-95(B)": 0.77818,
+          "val/box_loss": 1.39619,
+          "val/cls_loss": 2.28919,
+          "val/l1_loss": 0.45353,
+          "val/angle_loss": 0.02534,
+          "fitness": 0.77818
+        }
+      },
+      "save_dirs": {
+        "crosswalk_tune": "runs/obb/multitrain-21/crosswalk_tune"
+      }
+    },
+    {
+      "iteration": 38,
+      "fitness": 0.77741,
+      "hyperparameters": {
+        "lr0": 0.0019,
+        "lrf": 0.01281,
+        "momentum": 0.91941,
+        "weight_decay": 0.00021,
+        "box": 14.80264,
+        "cls": 2.01041,
+        "hsv_h": 0.0,
+        "hsv_s": 0.91188,
+        "hsv_v": 0.83364,
+        "degrees": 6.79774,
+        "translate": 0.34763,
+        "scale": 0.22749,
+        "shear": 3.47938,
+        "flipud": 0.1185,
+        "fliplr": 0.88933,
+        "mosaic": 0.81146,
+        "mixup": 0.01306,
+        "copy_paste": 0.01096
+      },
+      "datasets": {
+        "crosswalk_tune": {
+          "metrics/precision(B)": 0.87067,
+          "metrics/recall(B)": 0.89383,
+          "metrics/mAP50(B)": 0.93623,
+          "metrics/mAP50-95(B)": 0.77741,
+          "val/box_loss": 1.18985,
+          "val/cls_loss": 1.95503,
+          "val/l1_loss": 0.46986,
+          "val/angle_loss": 0.02872,
+          "fitness": 0.77741
+        }
+      },
+      "save_dirs": {
+        "crosswalk_tune": "runs/obb/multitrain-38/crosswalk_tune"
+      }
+    }
+  ],
+  "ganho_fitness": 0.05201
+}
