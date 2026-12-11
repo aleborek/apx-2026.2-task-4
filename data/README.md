@@ -51,6 +51,13 @@ Aqui vão os dados depois de passarem pelos scripts de limpeza e transformação
 - ✅ Documentar as transformações aplicadas
 - ✅ Manter formato padronizado (preferencialmente .csv UTF-8)
 
+### Datasets de detecção (YOLO-OBB + X-AnyLabeling)
+
+O `dataset_ready/` (DAN058) e os datasets em `processed/` usam a mesma estrutura:
+`images/{train,val}/{positive,negative}/` com o JSON do X-AnyLabeling ao lado de cada imagem
+e `labels/` com o `.txt` YOLO-OBB. Estrutura, uso e como acrescentar tiles e classes estão
+em [docs/dataset.md](../docs/dataset.md).
+
 ---
 
 ## 📈 reporting/ — Relatórios e Gráficos

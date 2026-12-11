@@ -372,8 +372,8 @@ python -m scripts.treino.prever runs/obb/baseline/weights/best.pt runs/obb/ab_y2
 No Colab foram usados `--batch 64 --workers 2 --cache ram`. As filas de treino
 (`ablacao.sh` e `controles_v2.sh`) pulam treinos concluídos e retomam os interrompidos; a
 `controles_v2.sh` também nunca sobrescreve um treino cujo checkpoint não possa ser lido.
-Pesos, logs (`logs_ablacao/`, `logs_controles/`), `comparacao_ablacao.json` e
-`comparacao_controles.json` estão em `Meu Drive/apx-task4/`.
+Pesos e logs (`logs_ablacao/`, `logs_controles/`) ficam fora do repositório;
+`comparacao_ablacao.json` e `comparacao_controles.json` estão em `data/reports/`.
 
 ## Referências
 
